@@ -98,6 +98,12 @@ type IUserHandler interface {
 	MerchantChatMessageList(ctx context.Context, in *MerchantChatMessageListRequest) (*MerchantChatMessageListResponse, error)
 	// 清除某商户会话未读（与 talk_mode=3、Redis im:unread 键一致；入参 receiver_id 为 session_id）
 	MerchantChatClearUnread(ctx context.Context, in *MerchantChatClearUnreadRequest) (*MerchantChatClearUnreadResponse, error)
+	// 开启谷歌验证器。不传 code 时返回待绑定密钥；传入 6 位动态码后完成绑定。
+	TotpOpen(ctx context.Context, in *UserTotpOpenRequest) (*UserTotpOpenResponse, error)
+	// 关闭谷歌验证器。必须提交当前谷歌验证码，成功后清除绑定数据。
+	TotpClose(ctx context.Context, in *UserTotpCloseRequest) (*UserTotpCloseResponse, error)
+	// 登录第二步。仅接受登录接口返回的受限 token，通过后返回正常登录参数。
+	TotpVerify(ctx context.Context, in *UserTotpVerifyRequest) (*UserTotpVerifyResponse, error)
 }
 
 // RegisterUserHandler 注册服务路由处理器
@@ -498,6 +504,33 @@ func RegisterUserHandler(r gin.IRoutes, interceptor interface {
 		}
 
 		return handler.MerchantChatClearUnread(ctx.Request.Context(), &in)
+	}))
+
+	r.POST("/api/v1/user/totp/open", interceptor.Do(func(ctx *gin.Context) (any, error) {
+		var in UserTotpOpenRequest
+		if err := interceptor.ShouldProto(ctx, &in); err != nil {
+			return nil, err
+		}
+
+		return handler.TotpOpen(ctx.Request.Context(), &in)
+	}))
+
+	r.POST("/api/v1/user/totp/close", interceptor.Do(func(ctx *gin.Context) (any, error) {
+		var in UserTotpCloseRequest
+		if err := interceptor.ShouldProto(ctx, &in); err != nil {
+			return nil, err
+		}
+
+		return handler.TotpClose(ctx.Request.Context(), &in)
+	}))
+
+	r.POST("/api/v1/user/totp/verify", interceptor.Do(func(ctx *gin.Context) (any, error) {
+		var in UserTotpVerifyRequest
+		if err := interceptor.ShouldProto(ctx, &in); err != nil {
+			return nil, err
+		}
+
+		return handler.TotpVerify(ctx.Request.Context(), &in)
 	}))
 
 }

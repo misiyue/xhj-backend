@@ -18,7 +18,6 @@ import (
 	"github.com/gzydong/go-chat/internal/repository/model"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/gzydong/go-chat/api/pb/queue/v1"
 	"github.com/gzydong/go-chat/api/pb/web/v1"
 	"github.com/gzydong/go-chat/config"
 	"github.com/gzydong/go-chat/internal/entity"
@@ -87,33 +86,12 @@ func (a *Auth) Login(ctx context.Context, in *web.AuthLoginRequest) (*web.AuthLo
 		return nil, err
 	}
 
-	ip := ""
-	userAgent := ""
-
-	data := jsonutil.Marshal(queue.UserLoginRequest{
-		UserId:   int32(user.Id),
-		IpAddr:   ip,
-		Platform: in.Platform,
-		Agent:    userAgent,
-		LoginAt:  time.Now().Format(time.DateTime),
-	})
-
-	if err := a.Redis.Publish(ctx, entity.LoginTopic, data).Err(); err != nil {
-		logger.ErrorWithFields(
-			"投递登录消息异常", err,
-			queue.UserLoginRequest{
-				UserId:   int32(user.Id),
-				IpAddr:   ip,
-				Platform: in.Platform,
-				Agent:    userAgent,
-				LoginAt:  time.Now().Format(time.DateTime),
-			},
-		)
-	}
-
-	authorize, err := a.authorize(user.Id)
+	authorize, limited, err := a.sessionFor(user, in.Platform)
 	if err != nil {
 		return nil, err
+	}
+	if !limited {
+		publishLogin(ctx, a.Redis, user.Id, in.Platform)
 	}
 
 	return &web.AuthLoginResponse{
@@ -121,6 +99,7 @@ func (a *Auth) Login(ctx context.Context, in *web.AuthLoginRequest) (*web.AuthLo
 		AccessToken: authorize.AccessToken,
 		ExpiresIn:   authorize.ExpiresIn,
 		IsTrans:     int32(user.IsTrans),
+		TotpEnabled: authorize.TotpEnabled,
 	}, nil
 }
 
@@ -421,7 +400,11 @@ func (a *Auth) OauthBind(ctx context.Context, in *web.AuthOAuthBindRequest) (*we
 	}
 
 	if info.UserId != 0 {
-		authorize, err := a.authorize(int(info.UserId))
+		user, err := a.UsersRepo.FindById(ctx, int(info.UserId))
+		if err != nil || user == nil || user.Id == 0 {
+			return nil, entity.ErrUserNotExist
+		}
+		authorize, _, err := a.sessionFor(user, "")
 		if err != nil {
 			return nil, err
 		}
@@ -482,7 +465,7 @@ func (a *Auth) OauthLogin(ctx context.Context, in *web.AuthOauthLoginRequest) (*
 			return nil, entity.ErrAccountDisabled
 		}
 
-		authorize, err := a.authorize(int(oAuthInfo.UserId))
+		authorize, _, err := a.sessionFor(user, "")
 		if err != nil {
 			return nil, err
 		}
@@ -511,23 +494,14 @@ func (a *Auth) OauthLogin(ctx context.Context, in *web.AuthOauthLoginRequest) (*
 
 // 生成 JWT Token
 func (a *Auth) authorize(uid int) (*web.Authorize, error) {
-	token, err := jwtutil.NewTokenWithClaims(
-		[]byte(a.Config.Jwt.Secret), entity.WebClaims{
-			UserId: int32(uid),
-		},
-		func(c *jwt.RegisteredClaims) {
-			c.Issuer = entity.JwtIssuerWeb
-		},
-		jwtutil.WithTokenExpiresAt(time.Duration(a.Config.Jwt.ExpiresTime)*time.Second),
-	)
-
+	token, expires, err := issueWebToken(a.Config, entity.WebClaims{UserId: int32(uid)}, time.Duration(a.Config.Jwt.ExpiresTime)*time.Second)
 	if err != nil {
 		return nil, err
 	}
 
 	return &web.Authorize{
 		AccessToken: token,
-		ExpiresIn:   int32(a.Config.Jwt.ExpiresTime),
+		ExpiresIn:   expires,
 		Type:        "Bearer",
 	}, nil
 }
@@ -571,44 +545,22 @@ func (a *Auth) EmailLogin(ctx context.Context, in *web.AuthEmailLoginRequest) (*
 		return nil, entity.ErrAccountDisabled
 	}
 
-	// 记录登录事件
-	ip := ""
-	userAgent := ""
-
-	data := jsonutil.Marshal(queue.UserLoginRequest{
-		UserId:   int32(user.Id),
-		IpAddr:   ip,
-		Platform: in.Platform,
-		Agent:    userAgent,
-		LoginAt:  time.Now().Format(time.DateTime),
-	})
-
-	if err := a.Redis.Publish(ctx, entity.LoginTopic, data).Err(); err != nil {
-		logger.ErrorWithFields(
-			"投递登录消息异常", err,
-			queue.UserLoginRequest{
-				UserId:   int32(user.Id),
-				IpAddr:   ip,
-				Platform: in.Platform,
-				Agent:    userAgent,
-				LoginAt:  time.Now().Format(time.DateTime),
-			},
-		)
-	}
-
 	// 删除验证码
 	a.EmailService.Delete(ctx, entity.EmailLoginChannel, in.Email)
 
-	// 生成授权token
-	authorize, err := a.authorize(user.Id)
+	authorize, limited, err := a.sessionFor(user, in.Platform)
 	if err != nil {
 		return nil, err
+	}
+	if !limited {
+		publishLogin(ctx, a.Redis, user.Id, in.Platform)
 	}
 
 	return &web.AuthEmailLoginResponse{
 		Type:        authorize.Type,
 		AccessToken: authorize.AccessToken,
 		ExpiresIn:   authorize.ExpiresIn,
+		TotpEnabled: authorize.TotpEnabled,
 	}, nil
 }
 
@@ -623,10 +575,14 @@ func (a *Auth) EmailLogin(ctx context.Context, in *web.AuthEmailLoginRequest) (*
 //	@Router			/api/v1/auth/refresh-token [post]
 //	@Security		Bearer
 func (a *Auth) RefreshToken(ctx context.Context, in *web.AuthRefreshTokenRequest) (*web.AuthRefreshTokenResponse, error) {
-	uid := middleware.FormContextAuthId[entity.WebClaims](ctx)
-	if uid == 0 {
+	claims, err := middleware.FormContext[entity.WebClaims](ctx)
+	if err != nil || claims.UserId == 0 {
 		return nil, errorx.New(401, "未授权")
 	}
+	if claims.TotpPending() {
+		return nil, errorx.New(403, "请先完成谷歌验证")
+	}
+	uid := int(claims.UserId)
 
 	// 刷新为 72 小时
 	expiresIn := int32(72 * 3600)

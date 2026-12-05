@@ -13,6 +13,7 @@ type Config struct {
 	Redis      *Redis      `json:"redis" yaml:"redis"`
 	MySQL      *MySQL      `json:"mysql" yaml:"mysql"`
 	Jwt        *Jwt        `json:"jwt" yaml:"jwt"`
+	Totp       *Totp       `json:"totp" yaml:"totp"`
 	Cors       *Cors       `json:"cors" yaml:"cors"`
 	Log        *Log        `json:"log" yaml:"log"`
 	Filesystem *Filesystem `json:"filesystem" yaml:"filesystem"`
@@ -28,6 +29,15 @@ type Config struct {
 	Hmpay      *Hmpay      `json:"hmpay" yaml:"hmpay"`
 	Push       *Push       `json:"push" yaml:"push"`
 	Security   *Security   `json:"security" yaml:"security"`
+}
+
+// Totp 谷歌验证器。用户密钥存在 users 表，这里只放系统参数。
+type Totp struct {
+	Enabled       bool   `json:"enabled" yaml:"enabled"`
+	Issuer        string `json:"issuer" yaml:"issuer"`
+	Skew          uint   `json:"skew" yaml:"skew"`
+	RecoveryCount int    `json:"recoveryCount" yaml:"recoveryCount"`
+	EncryptKey    string `json:"encryptKey" yaml:"encryptKey"`
 }
 
 type Server struct {

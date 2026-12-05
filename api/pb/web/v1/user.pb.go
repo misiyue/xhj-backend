@@ -89,7 +89,9 @@ type UserDetailResponse struct {
 	// 是否可修改 username：0-否，1-是（3 个月可改一次）
 	UnUpdateEnable int32 `protobuf:"varint,17,opt,name=un_update_enable,json=unUpdateEnable,proto3" json:"un_update_enable,omitempty"`
 	// 等级：0-V0，1-PRO
-	Level         int32 `protobuf:"varint,18,opt,name=level,proto3" json:"level,omitempty"`
+	Level int32 `protobuf:"varint,18,opt,name=level,proto3" json:"level,omitempty"`
+	// 是否已绑定谷歌验证器：0-否，1-是
+	TotpEnabled   int32 `protobuf:"varint,19,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -246,6 +248,13 @@ func (x *UserDetailResponse) GetUnUpdateEnable() int32 {
 func (x *UserDetailResponse) GetLevel() int32 {
 	if x != nil {
 		return x.Level
+	}
+	return 0
+}
+
+func (x *UserDetailResponse) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
 	}
 	return 0
 }
@@ -454,6 +463,333 @@ func (*UserDetailUpdateResponse) Descriptor() ([]byte, []int) {
 	return file_web_v1_user_proto_rawDescGZIP(), []int{5}
 }
 
+// 开启谷歌验证器。code 为空时只下发待绑定密钥，传入 6 位动态码后才写入绑定。
+type UserTotpOpenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserTotpOpenRequest) Reset() {
+	*x = UserTotpOpenRequest{}
+	mi := &file_web_v1_user_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserTotpOpenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserTotpOpenRequest) ProtoMessage() {}
+
+func (x *UserTotpOpenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_web_v1_user_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserTotpOpenRequest.ProtoReflect.Descriptor instead.
+func (*UserTotpOpenRequest) Descriptor() ([]byte, []int) {
+	return file_web_v1_user_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *UserTotpOpenRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type UserTotpOpenResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 待绑定的 Base32 密钥。完成绑定后为空。
+	Secret string `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
+	// otpauth 地址，用于生成二维码。完成绑定后为空。
+	OtpauthUrl string `protobuf:"bytes,2,opt,name=otpauth_url,json=otpauthUrl,proto3" json:"otpauth_url,omitempty"`
+	// 是否已绑定：0-否，1-是
+	TotpEnabled int32 `protobuf:"varint,3,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
+	// 绑定成功时一次性返回的恢复代码
+	RecoveryCodes []string `protobuf:"bytes,4,rep,name=recovery_codes,json=recoveryCodes,proto3" json:"recovery_codes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserTotpOpenResponse) Reset() {
+	*x = UserTotpOpenResponse{}
+	mi := &file_web_v1_user_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserTotpOpenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserTotpOpenResponse) ProtoMessage() {}
+
+func (x *UserTotpOpenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_web_v1_user_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserTotpOpenResponse.ProtoReflect.Descriptor instead.
+func (*UserTotpOpenResponse) Descriptor() ([]byte, []int) {
+	return file_web_v1_user_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *UserTotpOpenResponse) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+func (x *UserTotpOpenResponse) GetOtpauthUrl() string {
+	if x != nil {
+		return x.OtpauthUrl
+	}
+	return ""
+}
+
+func (x *UserTotpOpenResponse) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
+	}
+	return 0
+}
+
+func (x *UserTotpOpenResponse) GetRecoveryCodes() []string {
+	if x != nil {
+		return x.RecoveryCodes
+	}
+	return nil
+}
+
+type UserTotpCloseRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 当前谷歌验证器 6 位动态码
+	Code          string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserTotpCloseRequest) Reset() {
+	*x = UserTotpCloseRequest{}
+	mi := &file_web_v1_user_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserTotpCloseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserTotpCloseRequest) ProtoMessage() {}
+
+func (x *UserTotpCloseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_web_v1_user_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserTotpCloseRequest.ProtoReflect.Descriptor instead.
+func (*UserTotpCloseRequest) Descriptor() ([]byte, []int) {
+	return file_web_v1_user_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *UserTotpCloseRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type UserTotpCloseResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TotpEnabled   int32                  `protobuf:"varint,1,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserTotpCloseResponse) Reset() {
+	*x = UserTotpCloseResponse{}
+	mi := &file_web_v1_user_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserTotpCloseResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserTotpCloseResponse) ProtoMessage() {}
+
+func (x *UserTotpCloseResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_web_v1_user_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserTotpCloseResponse.ProtoReflect.Descriptor instead.
+func (*UserTotpCloseResponse) Descriptor() ([]byte, []int) {
+	return file_web_v1_user_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UserTotpCloseResponse) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
+	}
+	return 0
+}
+
+type UserTotpVerifyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 当前谷歌验证器 6 位动态码，或一次性恢复代码
+	Code          string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserTotpVerifyRequest) Reset() {
+	*x = UserTotpVerifyRequest{}
+	mi := &file_web_v1_user_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserTotpVerifyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserTotpVerifyRequest) ProtoMessage() {}
+
+func (x *UserTotpVerifyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_web_v1_user_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserTotpVerifyRequest.ProtoReflect.Descriptor instead.
+func (*UserTotpVerifyRequest) Descriptor() ([]byte, []int) {
+	return file_web_v1_user_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UserTotpVerifyRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type UserTotpVerifyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Type          string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	AccessToken   string                 `protobuf:"bytes,2,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	ExpiresIn     int32                  `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	IsTrans       int32                  `protobuf:"varint,4,opt,name=is_trans,json=isTrans,proto3" json:"is_trans,omitempty"`
+	TotpEnabled   int32                  `protobuf:"varint,5,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserTotpVerifyResponse) Reset() {
+	*x = UserTotpVerifyResponse{}
+	mi := &file_web_v1_user_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserTotpVerifyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserTotpVerifyResponse) ProtoMessage() {}
+
+func (x *UserTotpVerifyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_web_v1_user_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserTotpVerifyResponse.ProtoReflect.Descriptor instead.
+func (*UserTotpVerifyResponse) Descriptor() ([]byte, []int) {
+	return file_web_v1_user_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *UserTotpVerifyResponse) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *UserTotpVerifyResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *UserTotpVerifyResponse) GetExpiresIn() int32 {
+	if x != nil {
+		return x.ExpiresIn
+	}
+	return 0
+}
+
+func (x *UserTotpVerifyResponse) GetIsTrans() int32 {
+	if x != nil {
+		return x.IsTrans
+	}
+	return 0
+}
+
+func (x *UserTotpVerifyResponse) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
+	}
+	return 0
+}
+
 // 用户密码更新接口请求参数
 type UserPasswordUpdateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -465,7 +801,7 @@ type UserPasswordUpdateRequest struct {
 
 func (x *UserPasswordUpdateRequest) Reset() {
 	*x = UserPasswordUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[6]
+	mi := &file_web_v1_user_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -477,7 +813,7 @@ func (x *UserPasswordUpdateRequest) String() string {
 func (*UserPasswordUpdateRequest) ProtoMessage() {}
 
 func (x *UserPasswordUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[6]
+	mi := &file_web_v1_user_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -490,7 +826,7 @@ func (x *UserPasswordUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserPasswordUpdateRequest.ProtoReflect.Descriptor instead.
 func (*UserPasswordUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{6}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UserPasswordUpdateRequest) GetOldPassword() string {
@@ -516,7 +852,7 @@ type UserPasswordUpdateResponse struct {
 
 func (x *UserPasswordUpdateResponse) Reset() {
 	*x = UserPasswordUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[7]
+	mi := &file_web_v1_user_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -528,7 +864,7 @@ func (x *UserPasswordUpdateResponse) String() string {
 func (*UserPasswordUpdateResponse) ProtoMessage() {}
 
 func (x *UserPasswordUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[7]
+	mi := &file_web_v1_user_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -541,7 +877,7 @@ func (x *UserPasswordUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserPasswordUpdateResponse.ProtoReflect.Descriptor instead.
 func (*UserPasswordUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{7}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{13}
 }
 
 // 用户手机号更新接口请求参数
@@ -556,7 +892,7 @@ type UserMobileUpdateRequest struct {
 
 func (x *UserMobileUpdateRequest) Reset() {
 	*x = UserMobileUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[8]
+	mi := &file_web_v1_user_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -568,7 +904,7 @@ func (x *UserMobileUpdateRequest) String() string {
 func (*UserMobileUpdateRequest) ProtoMessage() {}
 
 func (x *UserMobileUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[8]
+	mi := &file_web_v1_user_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -581,7 +917,7 @@ func (x *UserMobileUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserMobileUpdateRequest.ProtoReflect.Descriptor instead.
 func (*UserMobileUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{8}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UserMobileUpdateRequest) GetMobile() string {
@@ -614,7 +950,7 @@ type UserMobileUpdateResponse struct {
 
 func (x *UserMobileUpdateResponse) Reset() {
 	*x = UserMobileUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[9]
+	mi := &file_web_v1_user_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -626,7 +962,7 @@ func (x *UserMobileUpdateResponse) String() string {
 func (*UserMobileUpdateResponse) ProtoMessage() {}
 
 func (x *UserMobileUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[9]
+	mi := &file_web_v1_user_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -639,7 +975,7 @@ func (x *UserMobileUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserMobileUpdateResponse.ProtoReflect.Descriptor instead.
 func (*UserMobileUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{9}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{15}
 }
 
 // 用户邮箱更新接口请求参数
@@ -657,7 +993,7 @@ type UserEmailUpdateRequest struct {
 
 func (x *UserEmailUpdateRequest) Reset() {
 	*x = UserEmailUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[10]
+	mi := &file_web_v1_user_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -669,7 +1005,7 @@ func (x *UserEmailUpdateRequest) String() string {
 func (*UserEmailUpdateRequest) ProtoMessage() {}
 
 func (x *UserEmailUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[10]
+	mi := &file_web_v1_user_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -682,7 +1018,7 @@ func (x *UserEmailUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserEmailUpdateRequest.ProtoReflect.Descriptor instead.
 func (*UserEmailUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{10}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *UserEmailUpdateRequest) GetEmail() string {
@@ -722,7 +1058,7 @@ type UserEmailUpdateResponse struct {
 
 func (x *UserEmailUpdateResponse) Reset() {
 	*x = UserEmailUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[11]
+	mi := &file_web_v1_user_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -734,7 +1070,7 @@ func (x *UserEmailUpdateResponse) String() string {
 func (*UserEmailUpdateResponse) ProtoMessage() {}
 
 func (x *UserEmailUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[11]
+	mi := &file_web_v1_user_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -747,7 +1083,7 @@ func (x *UserEmailUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserEmailUpdateResponse.ProtoReflect.Descriptor instead.
 func (*UserEmailUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{11}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{17}
 }
 
 // 更新登录用户名请求参数
@@ -765,7 +1101,7 @@ type UserUsernameUpdateRequest struct {
 
 func (x *UserUsernameUpdateRequest) Reset() {
 	*x = UserUsernameUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[12]
+	mi := &file_web_v1_user_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -777,7 +1113,7 @@ func (x *UserUsernameUpdateRequest) String() string {
 func (*UserUsernameUpdateRequest) ProtoMessage() {}
 
 func (x *UserUsernameUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[12]
+	mi := &file_web_v1_user_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -790,7 +1126,7 @@ func (x *UserUsernameUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserUsernameUpdateRequest.ProtoReflect.Descriptor instead.
 func (*UserUsernameUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{12}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UserUsernameUpdateRequest) GetUsername() string {
@@ -823,7 +1159,7 @@ type UserUsernameUpdateResponse struct {
 
 func (x *UserUsernameUpdateResponse) Reset() {
 	*x = UserUsernameUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[13]
+	mi := &file_web_v1_user_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -835,7 +1171,7 @@ func (x *UserUsernameUpdateResponse) String() string {
 func (*UserUsernameUpdateResponse) ProtoMessage() {}
 
 func (x *UserUsernameUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[13]
+	mi := &file_web_v1_user_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -848,7 +1184,7 @@ func (x *UserUsernameUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserUsernameUpdateResponse.ProtoReflect.Descriptor instead.
 func (*UserUsernameUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{13}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{19}
 }
 
 // 更新通知订阅状态请求
@@ -861,7 +1197,7 @@ type UserSubscribeUpdateRequest struct {
 
 func (x *UserSubscribeUpdateRequest) Reset() {
 	*x = UserSubscribeUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[14]
+	mi := &file_web_v1_user_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -873,7 +1209,7 @@ func (x *UserSubscribeUpdateRequest) String() string {
 func (*UserSubscribeUpdateRequest) ProtoMessage() {}
 
 func (x *UserSubscribeUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[14]
+	mi := &file_web_v1_user_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -886,7 +1222,7 @@ func (x *UserSubscribeUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserSubscribeUpdateRequest.ProtoReflect.Descriptor instead.
 func (*UserSubscribeUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{14}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *UserSubscribeUpdateRequest) GetIsSubscribe() int32 {
@@ -905,7 +1241,7 @@ type UserSubscribeUpdateResponse struct {
 
 func (x *UserSubscribeUpdateResponse) Reset() {
 	*x = UserSubscribeUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[15]
+	mi := &file_web_v1_user_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -917,7 +1253,7 @@ func (x *UserSubscribeUpdateResponse) String() string {
 func (*UserSubscribeUpdateResponse) ProtoMessage() {}
 
 func (x *UserSubscribeUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[15]
+	mi := &file_web_v1_user_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -930,7 +1266,7 @@ func (x *UserSubscribeUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserSubscribeUpdateResponse.ProtoReflect.Descriptor instead.
 func (*UserSubscribeUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{15}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{21}
 }
 
 // 商户申请请求
@@ -953,7 +1289,7 @@ type MerchantApplyRequest struct {
 
 func (x *MerchantApplyRequest) Reset() {
 	*x = MerchantApplyRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[16]
+	mi := &file_web_v1_user_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -965,7 +1301,7 @@ func (x *MerchantApplyRequest) String() string {
 func (*MerchantApplyRequest) ProtoMessage() {}
 
 func (x *MerchantApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[16]
+	mi := &file_web_v1_user_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -978,7 +1314,7 @@ func (x *MerchantApplyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantApplyRequest.ProtoReflect.Descriptor instead.
 func (*MerchantApplyRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{16}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *MerchantApplyRequest) GetNickname() string {
@@ -1053,7 +1389,7 @@ type MerchantApplyResponse struct {
 
 func (x *MerchantApplyResponse) Reset() {
 	*x = MerchantApplyResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[17]
+	mi := &file_web_v1_user_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1065,7 +1401,7 @@ func (x *MerchantApplyResponse) String() string {
 func (*MerchantApplyResponse) ProtoMessage() {}
 
 func (x *MerchantApplyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[17]
+	mi := &file_web_v1_user_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1078,7 +1414,7 @@ func (x *MerchantApplyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantApplyResponse.ProtoReflect.Descriptor instead.
 func (*MerchantApplyResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{17}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *MerchantApplyResponse) GetId() int32 {
@@ -1096,7 +1432,7 @@ type MerchantStatusRequest struct {
 
 func (x *MerchantStatusRequest) Reset() {
 	*x = MerchantStatusRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[18]
+	mi := &file_web_v1_user_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1108,7 +1444,7 @@ func (x *MerchantStatusRequest) String() string {
 func (*MerchantStatusRequest) ProtoMessage() {}
 
 func (x *MerchantStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[18]
+	mi := &file_web_v1_user_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1121,7 +1457,7 @@ func (x *MerchantStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantStatusRequest.ProtoReflect.Descriptor instead.
 func (*MerchantStatusRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{18}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{24}
 }
 
 type MerchantProfileRequest struct {
@@ -1132,7 +1468,7 @@ type MerchantProfileRequest struct {
 
 func (x *MerchantProfileRequest) Reset() {
 	*x = MerchantProfileRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[19]
+	mi := &file_web_v1_user_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1144,7 +1480,7 @@ func (x *MerchantProfileRequest) String() string {
 func (*MerchantProfileRequest) ProtoMessage() {}
 
 func (x *MerchantProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[19]
+	mi := &file_web_v1_user_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1157,7 +1493,7 @@ func (x *MerchantProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantProfileRequest.ProtoReflect.Descriptor instead.
 func (*MerchantProfileRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{19}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{25}
 }
 
 type MerchantCancelApplyRequest struct {
@@ -1168,7 +1504,7 @@ type MerchantCancelApplyRequest struct {
 
 func (x *MerchantCancelApplyRequest) Reset() {
 	*x = MerchantCancelApplyRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[20]
+	mi := &file_web_v1_user_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1180,7 +1516,7 @@ func (x *MerchantCancelApplyRequest) String() string {
 func (*MerchantCancelApplyRequest) ProtoMessage() {}
 
 func (x *MerchantCancelApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[20]
+	mi := &file_web_v1_user_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1193,7 +1529,7 @@ func (x *MerchantCancelApplyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantCancelApplyRequest.ProtoReflect.Descriptor instead.
 func (*MerchantCancelApplyRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{20}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{26}
 }
 
 type MerchantCancelApplyResponse struct {
@@ -1204,7 +1540,7 @@ type MerchantCancelApplyResponse struct {
 
 func (x *MerchantCancelApplyResponse) Reset() {
 	*x = MerchantCancelApplyResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[21]
+	mi := &file_web_v1_user_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1216,7 +1552,7 @@ func (x *MerchantCancelApplyResponse) String() string {
 func (*MerchantCancelApplyResponse) ProtoMessage() {}
 
 func (x *MerchantCancelApplyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[21]
+	mi := &file_web_v1_user_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1229,7 +1565,7 @@ func (x *MerchantCancelApplyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantCancelApplyResponse.ProtoReflect.Descriptor instead.
 func (*MerchantCancelApplyResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{21}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{27}
 }
 
 type MerchantPayTypeLimit struct {
@@ -1243,7 +1579,7 @@ type MerchantPayTypeLimit struct {
 
 func (x *MerchantPayTypeLimit) Reset() {
 	*x = MerchantPayTypeLimit{}
-	mi := &file_web_v1_user_proto_msgTypes[22]
+	mi := &file_web_v1_user_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1591,7 @@ func (x *MerchantPayTypeLimit) String() string {
 func (*MerchantPayTypeLimit) ProtoMessage() {}
 
 func (x *MerchantPayTypeLimit) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[22]
+	mi := &file_web_v1_user_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1268,7 +1604,7 @@ func (x *MerchantPayTypeLimit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPayTypeLimit.ProtoReflect.Descriptor instead.
 func (*MerchantPayTypeLimit) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{22}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MerchantPayTypeLimit) GetMin() float64 {
@@ -1327,7 +1663,7 @@ type MerchantStatusResponse struct {
 
 func (x *MerchantStatusResponse) Reset() {
 	*x = MerchantStatusResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[23]
+	mi := &file_web_v1_user_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1339,7 +1675,7 @@ func (x *MerchantStatusResponse) String() string {
 func (*MerchantStatusResponse) ProtoMessage() {}
 
 func (x *MerchantStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[23]
+	mi := &file_web_v1_user_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1352,7 +1688,7 @@ func (x *MerchantStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantStatusResponse.ProtoReflect.Descriptor instead.
 func (*MerchantStatusResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{23}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *MerchantStatusResponse) GetHasApplication() bool {
@@ -1526,7 +1862,7 @@ type MerchantInfoByTaskRequest struct {
 
 func (x *MerchantInfoByTaskRequest) Reset() {
 	*x = MerchantInfoByTaskRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[24]
+	mi := &file_web_v1_user_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1538,7 +1874,7 @@ func (x *MerchantInfoByTaskRequest) String() string {
 func (*MerchantInfoByTaskRequest) ProtoMessage() {}
 
 func (x *MerchantInfoByTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[24]
+	mi := &file_web_v1_user_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1551,7 +1887,7 @@ func (x *MerchantInfoByTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantInfoByTaskRequest.ProtoReflect.Descriptor instead.
 func (*MerchantInfoByTaskRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{24}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *MerchantInfoByTaskRequest) GetTaskId() int32 {
@@ -1573,7 +1909,7 @@ type MerchantInfoForBuyerResponse struct {
 
 func (x *MerchantInfoForBuyerResponse) Reset() {
 	*x = MerchantInfoForBuyerResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[25]
+	mi := &file_web_v1_user_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1585,7 +1921,7 @@ func (x *MerchantInfoForBuyerResponse) String() string {
 func (*MerchantInfoForBuyerResponse) ProtoMessage() {}
 
 func (x *MerchantInfoForBuyerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[25]
+	mi := &file_web_v1_user_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1598,7 +1934,7 @@ func (x *MerchantInfoForBuyerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantInfoForBuyerResponse.ProtoReflect.Descriptor instead.
 func (*MerchantInfoForBuyerResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{25}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *MerchantInfoForBuyerResponse) GetTaskId() int32 {
@@ -1646,7 +1982,7 @@ type MerchantTaskItem struct {
 
 func (x *MerchantTaskItem) Reset() {
 	*x = MerchantTaskItem{}
-	mi := &file_web_v1_user_proto_msgTypes[26]
+	mi := &file_web_v1_user_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1658,7 +1994,7 @@ func (x *MerchantTaskItem) String() string {
 func (*MerchantTaskItem) ProtoMessage() {}
 
 func (x *MerchantTaskItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[26]
+	mi := &file_web_v1_user_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1671,7 +2007,7 @@ func (x *MerchantTaskItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskItem.ProtoReflect.Descriptor instead.
 func (*MerchantTaskItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{26}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *MerchantTaskItem) GetId() int32 {
@@ -1784,7 +2120,7 @@ type MerchantTaskCreateRequest struct {
 
 func (x *MerchantTaskCreateRequest) Reset() {
 	*x = MerchantTaskCreateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[27]
+	mi := &file_web_v1_user_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1796,7 +2132,7 @@ func (x *MerchantTaskCreateRequest) String() string {
 func (*MerchantTaskCreateRequest) ProtoMessage() {}
 
 func (x *MerchantTaskCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[27]
+	mi := &file_web_v1_user_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1809,7 +2145,7 @@ func (x *MerchantTaskCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskCreateRequest.ProtoReflect.Descriptor instead.
 func (*MerchantTaskCreateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{27}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *MerchantTaskCreateRequest) GetCurrencyType() int32 {
@@ -1849,7 +2185,7 @@ type MerchantTaskCreateResponse struct {
 
 func (x *MerchantTaskCreateResponse) Reset() {
 	*x = MerchantTaskCreateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[28]
+	mi := &file_web_v1_user_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1861,7 +2197,7 @@ func (x *MerchantTaskCreateResponse) String() string {
 func (*MerchantTaskCreateResponse) ProtoMessage() {}
 
 func (x *MerchantTaskCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[28]
+	mi := &file_web_v1_user_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1874,7 +2210,7 @@ func (x *MerchantTaskCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskCreateResponse.ProtoReflect.Descriptor instead.
 func (*MerchantTaskCreateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{28}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *MerchantTaskCreateResponse) GetId() int32 {
@@ -1898,7 +2234,7 @@ type MerchantTaskMyListRequest struct {
 
 func (x *MerchantTaskMyListRequest) Reset() {
 	*x = MerchantTaskMyListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[29]
+	mi := &file_web_v1_user_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1910,7 +2246,7 @@ func (x *MerchantTaskMyListRequest) String() string {
 func (*MerchantTaskMyListRequest) ProtoMessage() {}
 
 func (x *MerchantTaskMyListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[29]
+	mi := &file_web_v1_user_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1923,7 +2259,7 @@ func (x *MerchantTaskMyListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskMyListRequest.ProtoReflect.Descriptor instead.
 func (*MerchantTaskMyListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{29}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *MerchantTaskMyListRequest) GetPage() int32 {
@@ -1966,7 +2302,7 @@ type MerchantTaskMarketListRequest struct {
 
 func (x *MerchantTaskMarketListRequest) Reset() {
 	*x = MerchantTaskMarketListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[30]
+	mi := &file_web_v1_user_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1978,7 +2314,7 @@ func (x *MerchantTaskMarketListRequest) String() string {
 func (*MerchantTaskMarketListRequest) ProtoMessage() {}
 
 func (x *MerchantTaskMarketListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[30]
+	mi := &file_web_v1_user_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1991,7 +2327,7 @@ func (x *MerchantTaskMarketListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskMarketListRequest.ProtoReflect.Descriptor instead.
 func (*MerchantTaskMarketListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{30}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *MerchantTaskMarketListRequest) GetPage() int32 {
@@ -2018,7 +2354,7 @@ type MerchantTaskListResponse struct {
 
 func (x *MerchantTaskListResponse) Reset() {
 	*x = MerchantTaskListResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[31]
+	mi := &file_web_v1_user_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2030,7 +2366,7 @@ func (x *MerchantTaskListResponse) String() string {
 func (*MerchantTaskListResponse) ProtoMessage() {}
 
 func (x *MerchantTaskListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[31]
+	mi := &file_web_v1_user_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2043,7 +2379,7 @@ func (x *MerchantTaskListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskListResponse.ProtoReflect.Descriptor instead.
 func (*MerchantTaskListResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{31}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *MerchantTaskListResponse) GetItems() []*MerchantTaskItem {
@@ -2069,7 +2405,7 @@ type MerchantTaskDetailRequest struct {
 
 func (x *MerchantTaskDetailRequest) Reset() {
 	*x = MerchantTaskDetailRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[32]
+	mi := &file_web_v1_user_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2081,7 +2417,7 @@ func (x *MerchantTaskDetailRequest) String() string {
 func (*MerchantTaskDetailRequest) ProtoMessage() {}
 
 func (x *MerchantTaskDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[32]
+	mi := &file_web_v1_user_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2094,7 +2430,7 @@ func (x *MerchantTaskDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskDetailRequest.ProtoReflect.Descriptor instead.
 func (*MerchantTaskDetailRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{32}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *MerchantTaskDetailRequest) GetId() int32 {
@@ -2117,7 +2453,7 @@ type MerchantTaskUpdateRequest struct {
 
 func (x *MerchantTaskUpdateRequest) Reset() {
 	*x = MerchantTaskUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[33]
+	mi := &file_web_v1_user_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2129,7 +2465,7 @@ func (x *MerchantTaskUpdateRequest) String() string {
 func (*MerchantTaskUpdateRequest) ProtoMessage() {}
 
 func (x *MerchantTaskUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[33]
+	mi := &file_web_v1_user_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2142,7 +2478,7 @@ func (x *MerchantTaskUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskUpdateRequest.ProtoReflect.Descriptor instead.
 func (*MerchantTaskUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{33}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *MerchantTaskUpdateRequest) GetId() int32 {
@@ -2188,7 +2524,7 @@ type MerchantTaskUpdateResponse struct {
 
 func (x *MerchantTaskUpdateResponse) Reset() {
 	*x = MerchantTaskUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[34]
+	mi := &file_web_v1_user_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2200,7 +2536,7 @@ func (x *MerchantTaskUpdateResponse) String() string {
 func (*MerchantTaskUpdateResponse) ProtoMessage() {}
 
 func (x *MerchantTaskUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[34]
+	mi := &file_web_v1_user_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2213,7 +2549,7 @@ func (x *MerchantTaskUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskUpdateResponse.ProtoReflect.Descriptor instead.
 func (*MerchantTaskUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{34}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{40}
 }
 
 type MerchantTaskIdRequest struct {
@@ -2225,7 +2561,7 @@ type MerchantTaskIdRequest struct {
 
 func (x *MerchantTaskIdRequest) Reset() {
 	*x = MerchantTaskIdRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[35]
+	mi := &file_web_v1_user_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2237,7 +2573,7 @@ func (x *MerchantTaskIdRequest) String() string {
 func (*MerchantTaskIdRequest) ProtoMessage() {}
 
 func (x *MerchantTaskIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[35]
+	mi := &file_web_v1_user_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2250,7 +2586,7 @@ func (x *MerchantTaskIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskIdRequest.ProtoReflect.Descriptor instead.
 func (*MerchantTaskIdRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{35}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *MerchantTaskIdRequest) GetId() int32 {
@@ -2268,7 +2604,7 @@ type MerchantTaskActionResponse struct {
 
 func (x *MerchantTaskActionResponse) Reset() {
 	*x = MerchantTaskActionResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[36]
+	mi := &file_web_v1_user_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2280,7 +2616,7 @@ func (x *MerchantTaskActionResponse) String() string {
 func (*MerchantTaskActionResponse) ProtoMessage() {}
 
 func (x *MerchantTaskActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[36]
+	mi := &file_web_v1_user_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2293,7 +2629,7 @@ func (x *MerchantTaskActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantTaskActionResponse.ProtoReflect.Descriptor instead.
 func (*MerchantTaskActionResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{36}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{42}
 }
 
 type MerchantPaytypeItem struct {
@@ -2314,7 +2650,7 @@ type MerchantPaytypeItem struct {
 
 func (x *MerchantPaytypeItem) Reset() {
 	*x = MerchantPaytypeItem{}
-	mi := &file_web_v1_user_proto_msgTypes[37]
+	mi := &file_web_v1_user_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2326,7 +2662,7 @@ func (x *MerchantPaytypeItem) String() string {
 func (*MerchantPaytypeItem) ProtoMessage() {}
 
 func (x *MerchantPaytypeItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[37]
+	mi := &file_web_v1_user_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2339,7 +2675,7 @@ func (x *MerchantPaytypeItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeItem.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{37}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *MerchantPaytypeItem) GetId() int32 {
@@ -2426,7 +2762,7 @@ type MerchantPaytypeCreateRequest struct {
 
 func (x *MerchantPaytypeCreateRequest) Reset() {
 	*x = MerchantPaytypeCreateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[38]
+	mi := &file_web_v1_user_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2438,7 +2774,7 @@ func (x *MerchantPaytypeCreateRequest) String() string {
 func (*MerchantPaytypeCreateRequest) ProtoMessage() {}
 
 func (x *MerchantPaytypeCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[38]
+	mi := &file_web_v1_user_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2451,7 +2787,7 @@ func (x *MerchantPaytypeCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeCreateRequest.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeCreateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{38}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *MerchantPaytypeCreateRequest) GetTypeId() int32 {
@@ -2498,7 +2834,7 @@ type MerchantPaytypeCreateResponse struct {
 
 func (x *MerchantPaytypeCreateResponse) Reset() {
 	*x = MerchantPaytypeCreateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[39]
+	mi := &file_web_v1_user_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2510,7 +2846,7 @@ func (x *MerchantPaytypeCreateResponse) String() string {
 func (*MerchantPaytypeCreateResponse) ProtoMessage() {}
 
 func (x *MerchantPaytypeCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[39]
+	mi := &file_web_v1_user_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2523,7 +2859,7 @@ func (x *MerchantPaytypeCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeCreateResponse.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeCreateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{39}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *MerchantPaytypeCreateResponse) GetId() int32 {
@@ -2546,7 +2882,7 @@ type MerchantPaytypeUpdateRequest struct {
 
 func (x *MerchantPaytypeUpdateRequest) Reset() {
 	*x = MerchantPaytypeUpdateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[40]
+	mi := &file_web_v1_user_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2558,7 +2894,7 @@ func (x *MerchantPaytypeUpdateRequest) String() string {
 func (*MerchantPaytypeUpdateRequest) ProtoMessage() {}
 
 func (x *MerchantPaytypeUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[40]
+	mi := &file_web_v1_user_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2571,7 +2907,7 @@ func (x *MerchantPaytypeUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeUpdateRequest.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{40}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *MerchantPaytypeUpdateRequest) GetId() int32 {
@@ -2617,7 +2953,7 @@ type MerchantPaytypeUpdateResponse struct {
 
 func (x *MerchantPaytypeUpdateResponse) Reset() {
 	*x = MerchantPaytypeUpdateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[41]
+	mi := &file_web_v1_user_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2629,7 +2965,7 @@ func (x *MerchantPaytypeUpdateResponse) String() string {
 func (*MerchantPaytypeUpdateResponse) ProtoMessage() {}
 
 func (x *MerchantPaytypeUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[41]
+	mi := &file_web_v1_user_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2642,7 +2978,7 @@ func (x *MerchantPaytypeUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeUpdateResponse.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{41}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{47}
 }
 
 type MerchantPaytypeListRequest struct {
@@ -2653,7 +2989,7 @@ type MerchantPaytypeListRequest struct {
 
 func (x *MerchantPaytypeListRequest) Reset() {
 	*x = MerchantPaytypeListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[42]
+	mi := &file_web_v1_user_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2665,7 +3001,7 @@ func (x *MerchantPaytypeListRequest) String() string {
 func (*MerchantPaytypeListRequest) ProtoMessage() {}
 
 func (x *MerchantPaytypeListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[42]
+	mi := &file_web_v1_user_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2678,7 +3014,7 @@ func (x *MerchantPaytypeListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeListRequest.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{42}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{48}
 }
 
 type MerchantPaytypeListResponse struct {
@@ -2690,7 +3026,7 @@ type MerchantPaytypeListResponse struct {
 
 func (x *MerchantPaytypeListResponse) Reset() {
 	*x = MerchantPaytypeListResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[43]
+	mi := &file_web_v1_user_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2702,7 +3038,7 @@ func (x *MerchantPaytypeListResponse) String() string {
 func (*MerchantPaytypeListResponse) ProtoMessage() {}
 
 func (x *MerchantPaytypeListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[43]
+	mi := &file_web_v1_user_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2715,7 +3051,7 @@ func (x *MerchantPaytypeListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeListResponse.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeListResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{43}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *MerchantPaytypeListResponse) GetItems() []*MerchantPaytypeItem {
@@ -2734,7 +3070,7 @@ type MerchantPaytypeInvalidateRequest struct {
 
 func (x *MerchantPaytypeInvalidateRequest) Reset() {
 	*x = MerchantPaytypeInvalidateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[44]
+	mi := &file_web_v1_user_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2746,7 +3082,7 @@ func (x *MerchantPaytypeInvalidateRequest) String() string {
 func (*MerchantPaytypeInvalidateRequest) ProtoMessage() {}
 
 func (x *MerchantPaytypeInvalidateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[44]
+	mi := &file_web_v1_user_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2759,7 +3095,7 @@ func (x *MerchantPaytypeInvalidateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantPaytypeInvalidateRequest.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeInvalidateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{44}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *MerchantPaytypeInvalidateRequest) GetId() int32 {
@@ -2777,7 +3113,7 @@ type MerchantPaytypeInvalidateResponse struct {
 
 func (x *MerchantPaytypeInvalidateResponse) Reset() {
 	*x = MerchantPaytypeInvalidateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[45]
+	mi := &file_web_v1_user_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2789,7 +3125,7 @@ func (x *MerchantPaytypeInvalidateResponse) String() string {
 func (*MerchantPaytypeInvalidateResponse) ProtoMessage() {}
 
 func (x *MerchantPaytypeInvalidateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[45]
+	mi := &file_web_v1_user_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2802,7 +3138,7 @@ func (x *MerchantPaytypeInvalidateResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use MerchantPaytypeInvalidateResponse.ProtoReflect.Descriptor instead.
 func (*MerchantPaytypeInvalidateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{45}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{51}
 }
 
 // 订单列表项（列表页展示必要字段）
@@ -2840,7 +3176,7 @@ type MerchantOrderListItem struct {
 
 func (x *MerchantOrderListItem) Reset() {
 	*x = MerchantOrderListItem{}
-	mi := &file_web_v1_user_proto_msgTypes[46]
+	mi := &file_web_v1_user_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2852,7 +3188,7 @@ func (x *MerchantOrderListItem) String() string {
 func (*MerchantOrderListItem) ProtoMessage() {}
 
 func (x *MerchantOrderListItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[46]
+	mi := &file_web_v1_user_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2865,7 +3201,7 @@ func (x *MerchantOrderListItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderListItem.ProtoReflect.Descriptor instead.
 func (*MerchantOrderListItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{46}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *MerchantOrderListItem) GetId() int32 {
@@ -3066,7 +3402,7 @@ type MerchantOrderItem struct {
 
 func (x *MerchantOrderItem) Reset() {
 	*x = MerchantOrderItem{}
-	mi := &file_web_v1_user_proto_msgTypes[47]
+	mi := &file_web_v1_user_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3078,7 +3414,7 @@ func (x *MerchantOrderItem) String() string {
 func (*MerchantOrderItem) ProtoMessage() {}
 
 func (x *MerchantOrderItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[47]
+	mi := &file_web_v1_user_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3091,7 +3427,7 @@ func (x *MerchantOrderItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderItem.ProtoReflect.Descriptor instead.
 func (*MerchantOrderItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{47}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *MerchantOrderItem) GetId() int32 {
@@ -3349,7 +3685,7 @@ type MerchantOrderCreateRequest struct {
 
 func (x *MerchantOrderCreateRequest) Reset() {
 	*x = MerchantOrderCreateRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[48]
+	mi := &file_web_v1_user_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3361,7 +3697,7 @@ func (x *MerchantOrderCreateRequest) String() string {
 func (*MerchantOrderCreateRequest) ProtoMessage() {}
 
 func (x *MerchantOrderCreateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[48]
+	mi := &file_web_v1_user_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3374,7 +3710,7 @@ func (x *MerchantOrderCreateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderCreateRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderCreateRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{48}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *MerchantOrderCreateRequest) GetTaskId() int32 {
@@ -3429,7 +3765,7 @@ type MerchantOrderCreateResponse struct {
 
 func (x *MerchantOrderCreateResponse) Reset() {
 	*x = MerchantOrderCreateResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[49]
+	mi := &file_web_v1_user_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3441,7 +3777,7 @@ func (x *MerchantOrderCreateResponse) String() string {
 func (*MerchantOrderCreateResponse) ProtoMessage() {}
 
 func (x *MerchantOrderCreateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[49]
+	mi := &file_web_v1_user_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3454,7 +3790,7 @@ func (x *MerchantOrderCreateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderCreateResponse.ProtoReflect.Descriptor instead.
 func (*MerchantOrderCreateResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{49}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *MerchantOrderCreateResponse) GetId() int32 {
@@ -3480,7 +3816,7 @@ type MerchantOrderDetailRequest struct {
 
 func (x *MerchantOrderDetailRequest) Reset() {
 	*x = MerchantOrderDetailRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[50]
+	mi := &file_web_v1_user_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3492,7 +3828,7 @@ func (x *MerchantOrderDetailRequest) String() string {
 func (*MerchantOrderDetailRequest) ProtoMessage() {}
 
 func (x *MerchantOrderDetailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[50]
+	mi := &file_web_v1_user_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3505,7 +3841,7 @@ func (x *MerchantOrderDetailRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderDetailRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderDetailRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{50}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *MerchantOrderDetailRequest) GetId() int32 {
@@ -3526,7 +3862,7 @@ type MerchantOrderCancelRequest struct {
 
 func (x *MerchantOrderCancelRequest) Reset() {
 	*x = MerchantOrderCancelRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[51]
+	mi := &file_web_v1_user_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3538,7 +3874,7 @@ func (x *MerchantOrderCancelRequest) String() string {
 func (*MerchantOrderCancelRequest) ProtoMessage() {}
 
 func (x *MerchantOrderCancelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[51]
+	mi := &file_web_v1_user_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3551,7 +3887,7 @@ func (x *MerchantOrderCancelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderCancelRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderCancelRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{51}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *MerchantOrderCancelRequest) GetId() int32 {
@@ -3584,7 +3920,7 @@ type MerchantOrderIdRequest struct {
 
 func (x *MerchantOrderIdRequest) Reset() {
 	*x = MerchantOrderIdRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[52]
+	mi := &file_web_v1_user_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3596,7 +3932,7 @@ func (x *MerchantOrderIdRequest) String() string {
 func (*MerchantOrderIdRequest) ProtoMessage() {}
 
 func (x *MerchantOrderIdRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[52]
+	mi := &file_web_v1_user_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3609,7 +3945,7 @@ func (x *MerchantOrderIdRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderIdRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderIdRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{52}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *MerchantOrderIdRequest) GetId() int32 {
@@ -3629,7 +3965,7 @@ type MerchantOrderConfirmPayRequest struct {
 
 func (x *MerchantOrderConfirmPayRequest) Reset() {
 	*x = MerchantOrderConfirmPayRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[53]
+	mi := &file_web_v1_user_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3641,7 +3977,7 @@ func (x *MerchantOrderConfirmPayRequest) String() string {
 func (*MerchantOrderConfirmPayRequest) ProtoMessage() {}
 
 func (x *MerchantOrderConfirmPayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[53]
+	mi := &file_web_v1_user_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3654,7 +3990,7 @@ func (x *MerchantOrderConfirmPayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderConfirmPayRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderConfirmPayRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{53}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *MerchantOrderConfirmPayRequest) GetId() int32 {
@@ -3683,7 +4019,7 @@ type MerchantOrderAppealRequest struct {
 
 func (x *MerchantOrderAppealRequest) Reset() {
 	*x = MerchantOrderAppealRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[54]
+	mi := &file_web_v1_user_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3695,7 +4031,7 @@ func (x *MerchantOrderAppealRequest) String() string {
 func (*MerchantOrderAppealRequest) ProtoMessage() {}
 
 func (x *MerchantOrderAppealRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[54]
+	mi := &file_web_v1_user_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3708,7 +4044,7 @@ func (x *MerchantOrderAppealRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderAppealRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderAppealRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{54}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *MerchantOrderAppealRequest) GetId() int32 {
@@ -3748,7 +4084,7 @@ type MerchantOrderListRequest struct {
 
 func (x *MerchantOrderListRequest) Reset() {
 	*x = MerchantOrderListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[55]
+	mi := &file_web_v1_user_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3760,7 +4096,7 @@ func (x *MerchantOrderListRequest) String() string {
 func (*MerchantOrderListRequest) ProtoMessage() {}
 
 func (x *MerchantOrderListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[55]
+	mi := &file_web_v1_user_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3773,7 +4109,7 @@ func (x *MerchantOrderListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderListRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{55}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *MerchantOrderListRequest) GetDirect() int32 {
@@ -3821,7 +4157,7 @@ type MerchantOrderListResponse struct {
 
 func (x *MerchantOrderListResponse) Reset() {
 	*x = MerchantOrderListResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[56]
+	mi := &file_web_v1_user_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3833,7 +4169,7 @@ func (x *MerchantOrderListResponse) String() string {
 func (*MerchantOrderListResponse) ProtoMessage() {}
 
 func (x *MerchantOrderListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[56]
+	mi := &file_web_v1_user_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3846,7 +4182,7 @@ func (x *MerchantOrderListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderListResponse.ProtoReflect.Descriptor instead.
 func (*MerchantOrderListResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{56}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *MerchantOrderListResponse) GetItems() []*MerchantOrderListItem {
@@ -3871,7 +4207,7 @@ type MerchantOrderActionResponse struct {
 
 func (x *MerchantOrderActionResponse) Reset() {
 	*x = MerchantOrderActionResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[57]
+	mi := &file_web_v1_user_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3883,7 +4219,7 @@ func (x *MerchantOrderActionResponse) String() string {
 func (*MerchantOrderActionResponse) ProtoMessage() {}
 
 func (x *MerchantOrderActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[57]
+	mi := &file_web_v1_user_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3896,7 +4232,7 @@ func (x *MerchantOrderActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderActionResponse.ProtoReflect.Descriptor instead.
 func (*MerchantOrderActionResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{57}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{63}
 }
 
 type MerchantOrderPayRequest struct {
@@ -3910,7 +4246,7 @@ type MerchantOrderPayRequest struct {
 
 func (x *MerchantOrderPayRequest) Reset() {
 	*x = MerchantOrderPayRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[58]
+	mi := &file_web_v1_user_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3922,7 +4258,7 @@ func (x *MerchantOrderPayRequest) String() string {
 func (*MerchantOrderPayRequest) ProtoMessage() {}
 
 func (x *MerchantOrderPayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[58]
+	mi := &file_web_v1_user_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3935,7 +4271,7 @@ func (x *MerchantOrderPayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderPayRequest.ProtoReflect.Descriptor instead.
 func (*MerchantOrderPayRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{58}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *MerchantOrderPayRequest) GetOrderId() string {
@@ -3963,7 +4299,7 @@ type MerchantOrderPayResponse struct {
 
 func (x *MerchantOrderPayResponse) Reset() {
 	*x = MerchantOrderPayResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[59]
+	mi := &file_web_v1_user_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3975,7 +4311,7 @@ func (x *MerchantOrderPayResponse) String() string {
 func (*MerchantOrderPayResponse) ProtoMessage() {}
 
 func (x *MerchantOrderPayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[59]
+	mi := &file_web_v1_user_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3988,7 +4324,7 @@ func (x *MerchantOrderPayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantOrderPayResponse.ProtoReflect.Descriptor instead.
 func (*MerchantOrderPayResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{59}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *MerchantOrderPayResponse) GetPayUrl() string {
@@ -4018,7 +4354,7 @@ type MerchantChatSendRequest struct {
 
 func (x *MerchantChatSendRequest) Reset() {
 	*x = MerchantChatSendRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[60]
+	mi := &file_web_v1_user_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4030,7 +4366,7 @@ func (x *MerchantChatSendRequest) String() string {
 func (*MerchantChatSendRequest) ProtoMessage() {}
 
 func (x *MerchantChatSendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[60]
+	mi := &file_web_v1_user_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4043,7 +4379,7 @@ func (x *MerchantChatSendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatSendRequest.ProtoReflect.Descriptor instead.
 func (*MerchantChatSendRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{60}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *MerchantChatSendRequest) GetOrderId() int32 {
@@ -4092,7 +4428,7 @@ type MerchantChatSendResponse struct {
 
 func (x *MerchantChatSendResponse) Reset() {
 	*x = MerchantChatSendResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[61]
+	mi := &file_web_v1_user_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4104,7 +4440,7 @@ func (x *MerchantChatSendResponse) String() string {
 func (*MerchantChatSendResponse) ProtoMessage() {}
 
 func (x *MerchantChatSendResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[61]
+	mi := &file_web_v1_user_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4117,7 +4453,7 @@ func (x *MerchantChatSendResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatSendResponse.ProtoReflect.Descriptor instead.
 func (*MerchantChatSendResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{61}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *MerchantChatSendResponse) GetMessageDbId() int64 {
@@ -4151,7 +4487,7 @@ type MerchantChatUnreadRequest struct {
 
 func (x *MerchantChatUnreadRequest) Reset() {
 	*x = MerchantChatUnreadRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[62]
+	mi := &file_web_v1_user_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4163,7 +4499,7 @@ func (x *MerchantChatUnreadRequest) String() string {
 func (*MerchantChatUnreadRequest) ProtoMessage() {}
 
 func (x *MerchantChatUnreadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[62]
+	mi := &file_web_v1_user_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4176,7 +4512,7 @@ func (x *MerchantChatUnreadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatUnreadRequest.ProtoReflect.Descriptor instead.
 func (*MerchantChatUnreadRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{62}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *MerchantChatUnreadRequest) GetOrderNo() string {
@@ -4196,7 +4532,7 @@ type MerchantChatUnreadResponse struct {
 
 func (x *MerchantChatUnreadResponse) Reset() {
 	*x = MerchantChatUnreadResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[63]
+	mi := &file_web_v1_user_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4208,7 +4544,7 @@ func (x *MerchantChatUnreadResponse) String() string {
 func (*MerchantChatUnreadResponse) ProtoMessage() {}
 
 func (x *MerchantChatUnreadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[63]
+	mi := &file_web_v1_user_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4221,7 +4557,7 @@ func (x *MerchantChatUnreadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatUnreadResponse.ProtoReflect.Descriptor instead.
 func (*MerchantChatUnreadResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{63}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *MerchantChatUnreadResponse) GetTotalUnread() int32 {
@@ -4239,7 +4575,7 @@ type MerchantChatSessionListRequest struct {
 
 func (x *MerchantChatSessionListRequest) Reset() {
 	*x = MerchantChatSessionListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[64]
+	mi := &file_web_v1_user_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4251,7 +4587,7 @@ func (x *MerchantChatSessionListRequest) String() string {
 func (*MerchantChatSessionListRequest) ProtoMessage() {}
 
 func (x *MerchantChatSessionListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[64]
+	mi := &file_web_v1_user_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4264,7 +4600,7 @@ func (x *MerchantChatSessionListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatSessionListRequest.ProtoReflect.Descriptor instead.
 func (*MerchantChatSessionListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{64}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{70}
 }
 
 type MerchantChatSessionItem struct {
@@ -4286,7 +4622,7 @@ type MerchantChatSessionItem struct {
 
 func (x *MerchantChatSessionItem) Reset() {
 	*x = MerchantChatSessionItem{}
-	mi := &file_web_v1_user_proto_msgTypes[65]
+	mi := &file_web_v1_user_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4298,7 +4634,7 @@ func (x *MerchantChatSessionItem) String() string {
 func (*MerchantChatSessionItem) ProtoMessage() {}
 
 func (x *MerchantChatSessionItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[65]
+	mi := &file_web_v1_user_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4311,7 +4647,7 @@ func (x *MerchantChatSessionItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatSessionItem.ProtoReflect.Descriptor instead.
 func (*MerchantChatSessionItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{65}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *MerchantChatSessionItem) GetSessionId() int32 {
@@ -4386,7 +4722,7 @@ type MerchantChatSessionListResponse struct {
 
 func (x *MerchantChatSessionListResponse) Reset() {
 	*x = MerchantChatSessionListResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[66]
+	mi := &file_web_v1_user_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4398,7 +4734,7 @@ func (x *MerchantChatSessionListResponse) String() string {
 func (*MerchantChatSessionListResponse) ProtoMessage() {}
 
 func (x *MerchantChatSessionListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[66]
+	mi := &file_web_v1_user_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4411,7 +4747,7 @@ func (x *MerchantChatSessionListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatSessionListResponse.ProtoReflect.Descriptor instead.
 func (*MerchantChatSessionListResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{66}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *MerchantChatSessionListResponse) GetItems() []*MerchantChatSessionItem {
@@ -4434,7 +4770,7 @@ type MerchantChatMessageListRequest struct {
 
 func (x *MerchantChatMessageListRequest) Reset() {
 	*x = MerchantChatMessageListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[67]
+	mi := &file_web_v1_user_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4446,7 +4782,7 @@ func (x *MerchantChatMessageListRequest) String() string {
 func (*MerchantChatMessageListRequest) ProtoMessage() {}
 
 func (x *MerchantChatMessageListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[67]
+	mi := &file_web_v1_user_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4459,7 +4795,7 @@ func (x *MerchantChatMessageListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatMessageListRequest.ProtoReflect.Descriptor instead.
 func (*MerchantChatMessageListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{67}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *MerchantChatMessageListRequest) GetReceiverId() int32 {
@@ -4505,7 +4841,7 @@ type MerchantChatMessageItem struct {
 
 func (x *MerchantChatMessageItem) Reset() {
 	*x = MerchantChatMessageItem{}
-	mi := &file_web_v1_user_proto_msgTypes[68]
+	mi := &file_web_v1_user_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4517,7 +4853,7 @@ func (x *MerchantChatMessageItem) String() string {
 func (*MerchantChatMessageItem) ProtoMessage() {}
 
 func (x *MerchantChatMessageItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[68]
+	mi := &file_web_v1_user_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4530,7 +4866,7 @@ func (x *MerchantChatMessageItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatMessageItem.ProtoReflect.Descriptor instead.
 func (*MerchantChatMessageItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{68}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *MerchantChatMessageItem) GetId() int64 {
@@ -4642,7 +4978,7 @@ type MerchantChatMessageListResponse struct {
 
 func (x *MerchantChatMessageListResponse) Reset() {
 	*x = MerchantChatMessageListResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[69]
+	mi := &file_web_v1_user_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4654,7 +4990,7 @@ func (x *MerchantChatMessageListResponse) String() string {
 func (*MerchantChatMessageListResponse) ProtoMessage() {}
 
 func (x *MerchantChatMessageListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[69]
+	mi := &file_web_v1_user_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4667,7 +5003,7 @@ func (x *MerchantChatMessageListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatMessageListResponse.ProtoReflect.Descriptor instead.
 func (*MerchantChatMessageListResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{69}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *MerchantChatMessageListResponse) GetItems() []*MerchantChatMessageItem {
@@ -4693,7 +5029,7 @@ type MerchantChatClearUnreadRequest struct {
 
 func (x *MerchantChatClearUnreadRequest) Reset() {
 	*x = MerchantChatClearUnreadRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[70]
+	mi := &file_web_v1_user_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4705,7 +5041,7 @@ func (x *MerchantChatClearUnreadRequest) String() string {
 func (*MerchantChatClearUnreadRequest) ProtoMessage() {}
 
 func (x *MerchantChatClearUnreadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[70]
+	mi := &file_web_v1_user_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4718,7 +5054,7 @@ func (x *MerchantChatClearUnreadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatClearUnreadRequest.ProtoReflect.Descriptor instead.
 func (*MerchantChatClearUnreadRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{70}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *MerchantChatClearUnreadRequest) GetSessionId() int32 {
@@ -4736,7 +5072,7 @@ type MerchantChatClearUnreadResponse struct {
 
 func (x *MerchantChatClearUnreadResponse) Reset() {
 	*x = MerchantChatClearUnreadResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[71]
+	mi := &file_web_v1_user_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4748,7 +5084,7 @@ func (x *MerchantChatClearUnreadResponse) String() string {
 func (*MerchantChatClearUnreadResponse) ProtoMessage() {}
 
 func (x *MerchantChatClearUnreadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[71]
+	mi := &file_web_v1_user_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4761,7 +5097,7 @@ func (x *MerchantChatClearUnreadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MerchantChatClearUnreadResponse.ProtoReflect.Descriptor instead.
 func (*MerchantChatClearUnreadResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{71}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{77}
 }
 
 // 当前用户未读数汇总
@@ -4773,7 +5109,7 @@ type UserUnreadSummaryRequest struct {
 
 func (x *UserUnreadSummaryRequest) Reset() {
 	*x = UserUnreadSummaryRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[72]
+	mi := &file_web_v1_user_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4785,7 +5121,7 @@ func (x *UserUnreadSummaryRequest) String() string {
 func (*UserUnreadSummaryRequest) ProtoMessage() {}
 
 func (x *UserUnreadSummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[72]
+	mi := &file_web_v1_user_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4798,7 +5134,7 @@ func (x *UserUnreadSummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserUnreadSummaryRequest.ProtoReflect.Descriptor instead.
 func (*UserUnreadSummaryRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{72}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{78}
 }
 
 type UserUnreadSummaryResponse struct {
@@ -4821,7 +5157,7 @@ type UserUnreadSummaryResponse struct {
 
 func (x *UserUnreadSummaryResponse) Reset() {
 	*x = UserUnreadSummaryResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[73]
+	mi := &file_web_v1_user_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4833,7 +5169,7 @@ func (x *UserUnreadSummaryResponse) String() string {
 func (*UserUnreadSummaryResponse) ProtoMessage() {}
 
 func (x *UserUnreadSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[73]
+	mi := &file_web_v1_user_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4846,7 +5182,7 @@ func (x *UserUnreadSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserUnreadSummaryResponse.ProtoReflect.Descriptor instead.
 func (*UserUnreadSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{73}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *UserUnreadSummaryResponse) GetTalkUnread() int32 {
@@ -4908,7 +5244,7 @@ type UserCmdItem struct {
 
 func (x *UserCmdItem) Reset() {
 	*x = UserCmdItem{}
-	mi := &file_web_v1_user_proto_msgTypes[74]
+	mi := &file_web_v1_user_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4920,7 +5256,7 @@ func (x *UserCmdItem) String() string {
 func (*UserCmdItem) ProtoMessage() {}
 
 func (x *UserCmdItem) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[74]
+	mi := &file_web_v1_user_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4933,7 +5269,7 @@ func (x *UserCmdItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdItem.ProtoReflect.Descriptor instead.
 func (*UserCmdItem) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{74}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *UserCmdItem) GetId() int32 {
@@ -5002,7 +5338,7 @@ type UserCmdListRequest struct {
 
 func (x *UserCmdListRequest) Reset() {
 	*x = UserCmdListRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[75]
+	mi := &file_web_v1_user_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5014,7 +5350,7 @@ func (x *UserCmdListRequest) String() string {
 func (*UserCmdListRequest) ProtoMessage() {}
 
 func (x *UserCmdListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[75]
+	mi := &file_web_v1_user_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5027,7 +5363,7 @@ func (x *UserCmdListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdListRequest.ProtoReflect.Descriptor instead.
 func (*UserCmdListRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{75}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *UserCmdListRequest) GetPage() int32 {
@@ -5054,7 +5390,7 @@ type UserCmdListResponse struct {
 
 func (x *UserCmdListResponse) Reset() {
 	*x = UserCmdListResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[76]
+	mi := &file_web_v1_user_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5066,7 +5402,7 @@ func (x *UserCmdListResponse) String() string {
 func (*UserCmdListResponse) ProtoMessage() {}
 
 func (x *UserCmdListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[76]
+	mi := &file_web_v1_user_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5079,7 +5415,7 @@ func (x *UserCmdListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdListResponse.ProtoReflect.Descriptor instead.
 func (*UserCmdListResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{76}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *UserCmdListResponse) GetItems() []*UserCmdItem {
@@ -5110,7 +5446,7 @@ type UserCmdSaveRequest struct {
 
 func (x *UserCmdSaveRequest) Reset() {
 	*x = UserCmdSaveRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[77]
+	mi := &file_web_v1_user_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5122,7 +5458,7 @@ func (x *UserCmdSaveRequest) String() string {
 func (*UserCmdSaveRequest) ProtoMessage() {}
 
 func (x *UserCmdSaveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[77]
+	mi := &file_web_v1_user_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5135,7 +5471,7 @@ func (x *UserCmdSaveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdSaveRequest.ProtoReflect.Descriptor instead.
 func (*UserCmdSaveRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{77}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *UserCmdSaveRequest) GetId() int32 {
@@ -5182,7 +5518,7 @@ type UserCmdSaveResponse struct {
 
 func (x *UserCmdSaveResponse) Reset() {
 	*x = UserCmdSaveResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[78]
+	mi := &file_web_v1_user_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5194,7 +5530,7 @@ func (x *UserCmdSaveResponse) String() string {
 func (*UserCmdSaveResponse) ProtoMessage() {}
 
 func (x *UserCmdSaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[78]
+	mi := &file_web_v1_user_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5207,7 +5543,7 @@ func (x *UserCmdSaveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdSaveResponse.ProtoReflect.Descriptor instead.
 func (*UserCmdSaveResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{78}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *UserCmdSaveResponse) GetId() int32 {
@@ -5226,7 +5562,7 @@ type UserCmdDelRequest struct {
 
 func (x *UserCmdDelRequest) Reset() {
 	*x = UserCmdDelRequest{}
-	mi := &file_web_v1_user_proto_msgTypes[79]
+	mi := &file_web_v1_user_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5238,7 +5574,7 @@ func (x *UserCmdDelRequest) String() string {
 func (*UserCmdDelRequest) ProtoMessage() {}
 
 func (x *UserCmdDelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[79]
+	mi := &file_web_v1_user_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5251,7 +5587,7 @@ func (x *UserCmdDelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdDelRequest.ProtoReflect.Descriptor instead.
 func (*UserCmdDelRequest) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{79}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *UserCmdDelRequest) GetId() int32 {
@@ -5269,7 +5605,7 @@ type UserCmdDelResponse struct {
 
 func (x *UserCmdDelResponse) Reset() {
 	*x = UserCmdDelResponse{}
-	mi := &file_web_v1_user_proto_msgTypes[80]
+	mi := &file_web_v1_user_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5281,7 +5617,7 @@ func (x *UserCmdDelResponse) String() string {
 func (*UserCmdDelResponse) ProtoMessage() {}
 
 func (x *UserCmdDelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[80]
+	mi := &file_web_v1_user_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5294,7 +5630,7 @@ func (x *UserCmdDelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCmdDelResponse.ProtoReflect.Descriptor instead.
 func (*UserCmdDelResponse) Descriptor() ([]byte, []int) {
-	return file_web_v1_user_proto_rawDescGZIP(), []int{80}
+	return file_web_v1_user_proto_rawDescGZIP(), []int{86}
 }
 
 type UserSettingResponse_UserInfo struct {
@@ -5323,7 +5659,7 @@ type UserSettingResponse_UserInfo struct {
 
 func (x *UserSettingResponse_UserInfo) Reset() {
 	*x = UserSettingResponse_UserInfo{}
-	mi := &file_web_v1_user_proto_msgTypes[81]
+	mi := &file_web_v1_user_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5335,7 +5671,7 @@ func (x *UserSettingResponse_UserInfo) String() string {
 func (*UserSettingResponse_UserInfo) ProtoMessage() {}
 
 func (x *UserSettingResponse_UserInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[81]
+	mi := &file_web_v1_user_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5455,7 +5791,7 @@ type UserSettingResponse_ConfigInfo struct {
 
 func (x *UserSettingResponse_ConfigInfo) Reset() {
 	*x = UserSettingResponse_ConfigInfo{}
-	mi := &file_web_v1_user_proto_msgTypes[82]
+	mi := &file_web_v1_user_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5467,7 +5803,7 @@ func (x *UserSettingResponse_ConfigInfo) String() string {
 func (*UserSettingResponse_ConfigInfo) ProtoMessage() {}
 
 func (x *UserSettingResponse_ConfigInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_web_v1_user_proto_msgTypes[82]
+	mi := &file_web_v1_user_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5523,7 +5859,7 @@ var File_web_v1_user_proto protoreflect.FileDescriptor
 const file_web_v1_user_proto_rawDesc = "" +
 	"\n" +
 	"\x11web/v1/user.proto\x12\x03web\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\"\x13\n" +
-	"\x11UserDetailRequest\"\xdb\x04\n" +
+	"\x11UserDetailRequest\"\x84\x05\n" +
 	"\x12UserDetailResponse\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\x02id\x12\x1d\n" +
 	"\auser_id\x18\t \x01(\x05B\x04\xe2A\x01\x02R\x06userId\x12 \n" +
@@ -5545,7 +5881,8 @@ const file_web_v1_user_proto_rawDesc = "" +
 	"\fun_update_at\x18\x10 \x01(\tR\n" +
 	"unUpdateAt\x12.\n" +
 	"\x10un_update_enable\x18\x11 \x01(\x05B\x04\xe2A\x01\x02R\x0eunUpdateEnable\x12\x1a\n" +
-	"\x05level\x18\x12 \x01(\x05B\x04\xe2A\x01\x02R\x05level\"\x14\n" +
+	"\x05level\x18\x12 \x01(\x05B\x04\xe2A\x01\x02R\x05level\x12'\n" +
+	"\ftotp_enabled\x18\x13 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\"\x14\n" +
 	"\x12UserSettingRequest\"\xa4\x06\n" +
 	"\x13UserSettingResponse\x12D\n" +
 	"\tuser_info\x18\x01 \x01(\v2!.web.UserSettingResponse.UserInfoB\x04\xe2A\x01\x02R\buserInfo\x12C\n" +
@@ -5581,7 +5918,28 @@ const file_web_v1_user_proto_rawDesc = "" +
 	"\x1a\b0\x000\x010\x020\x03R\x06gender\x12\x1e\n" +
 	"\x05motto\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xff\x01R\x05motto\x12\x1a\n" +
 	"\bbirthday\x18\x05 \x01(\tR\bbirthday\"\x1a\n" +
-	"\x18UserDetailUpdateResponse\"s\n" +
+	"\x18UserDetailUpdateResponse\")\n" +
+	"\x13UserTotpOpenRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"\x9f\x01\n" +
+	"\x14UserTotpOpenResponse\x12\x16\n" +
+	"\x06secret\x18\x01 \x01(\tR\x06secret\x12\x1f\n" +
+	"\votpauth_url\x18\x02 \x01(\tR\n" +
+	"otpauthUrl\x12'\n" +
+	"\ftotp_enabled\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\x12%\n" +
+	"\x0erecovery_codes\x18\x04 \x03(\tR\rrecoveryCodes\"7\n" +
+	"\x14UserTotpCloseRequest\x12\x1f\n" +
+	"\x04code\x18\x01 \x01(\tB\v\xe2A\x01\x02\xbaH\x04r\x02\x10\x06R\x04code\"@\n" +
+	"\x15UserTotpCloseResponse\x12'\n" +
+	"\ftotp_enabled\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\"8\n" +
+	"\x15UserTotpVerifyRequest\x12\x1f\n" +
+	"\x04code\x18\x01 \x01(\tB\v\xe2A\x01\x02\xbaH\x04r\x02\x10\x06R\x04code\"\xca\x01\n" +
+	"\x16UserTotpVerifyResponse\x12\x18\n" +
+	"\x04type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04type\x12'\n" +
+	"\faccess_token\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vaccessToken\x12#\n" +
+	"\n" +
+	"expires_in\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\texpiresIn\x12\x1f\n" +
+	"\bis_trans\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\aisTrans\x12'\n" +
+	"\ftotp_enabled\x18\x05 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\"s\n" +
 	"\x19UserPasswordUpdateRequest\x12*\n" +
 	"\fold_password\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\voldPassword\x12*\n" +
 	"\fnew_password\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vnewPassword\"\x1c\n" +
@@ -5973,7 +6331,7 @@ const file_web_v1_user_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\x02id\",\n" +
 	"\x11UserCmdDelRequest\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\x05B\a\xbaH\x04\x1a\x02 \x00R\x02id\"\x14\n" +
-	"\x12UserCmdDelResponse2\x92*\n" +
+	"\x12UserCmdDelResponse2\xca,\n" +
 	"\x04User\x12Y\n" +
 	"\x06Detail\x12\x16.web.UserDetailRequest\x1a\x17.web.UserDetailResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/user/detail\x12]\n" +
 	"\aSetting\x12\x17.web.UserSettingRequest\x1a\x18.web.UserSettingResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/user/setting\x12r\n" +
@@ -6018,7 +6376,11 @@ const file_web_v1_user_proto_rawDesc = "" +
 	"\x12MerchantChatUnread\x12\x1e.web.MerchantChatUnreadRequest\x1a\x1f.web.MerchantChatUnreadResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/merchant/chat/unread\x12\x93\x01\n" +
 	"\x17MerchantChatSessionList\x12#.web.MerchantChatSessionListRequest\x1a$.web.MerchantChatSessionListResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/merchant/chat/session-list\x12\x93\x01\n" +
 	"\x17MerchantChatMessageList\x12#.web.MerchantChatMessageListRequest\x1a$.web.MerchantChatMessageListResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/merchant/chat/message-list\x12\x93\x01\n" +
-	"\x17MerchantChatClearUnread\x12#.web.MerchantChatClearUnreadRequest\x1a$.web.MerchantChatClearUnreadResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/merchant/chat/clear-unreadB\fZ\n" +
+	"\x17MerchantChatClearUnread\x12#.web.MerchantChatClearUnreadRequest\x1a$.web.MerchantChatClearUnreadResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/merchant/chat/clear-unread\x12b\n" +
+	"\bTotpOpen\x12\x18.web.UserTotpOpenRequest\x1a\x19.web.UserTotpOpenResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/user/totp/open\x12f\n" +
+	"\tTotpClose\x12\x19.web.UserTotpCloseRequest\x1a\x1a.web.UserTotpCloseResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/user/totp/close\x12j\n" +
+	"\n" +
+	"TotpVerify\x12\x1a.web.UserTotpVerifyRequest\x1a\x1b.web.UserTotpVerifyResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/user/totp/verifyB\fZ\n" +
 	"web/v1;webb\x06proto3"
 
 var (
@@ -6033,7 +6395,7 @@ func file_web_v1_user_proto_rawDescGZIP() []byte {
 	return file_web_v1_user_proto_rawDescData
 }
 
-var file_web_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 85)
+var file_web_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 91)
 var file_web_v1_user_proto_goTypes = []any{
 	(*UserDetailRequest)(nil),                 // 0: web.UserDetailRequest
 	(*UserDetailResponse)(nil),                // 1: web.UserDetailResponse
@@ -6041,187 +6403,199 @@ var file_web_v1_user_proto_goTypes = []any{
 	(*UserSettingResponse)(nil),               // 3: web.UserSettingResponse
 	(*UserDetailUpdateRequest)(nil),           // 4: web.UserDetailUpdateRequest
 	(*UserDetailUpdateResponse)(nil),          // 5: web.UserDetailUpdateResponse
-	(*UserPasswordUpdateRequest)(nil),         // 6: web.UserPasswordUpdateRequest
-	(*UserPasswordUpdateResponse)(nil),        // 7: web.UserPasswordUpdateResponse
-	(*UserMobileUpdateRequest)(nil),           // 8: web.UserMobileUpdateRequest
-	(*UserMobileUpdateResponse)(nil),          // 9: web.UserMobileUpdateResponse
-	(*UserEmailUpdateRequest)(nil),            // 10: web.UserEmailUpdateRequest
-	(*UserEmailUpdateResponse)(nil),           // 11: web.UserEmailUpdateResponse
-	(*UserUsernameUpdateRequest)(nil),         // 12: web.UserUsernameUpdateRequest
-	(*UserUsernameUpdateResponse)(nil),        // 13: web.UserUsernameUpdateResponse
-	(*UserSubscribeUpdateRequest)(nil),        // 14: web.UserSubscribeUpdateRequest
-	(*UserSubscribeUpdateResponse)(nil),       // 15: web.UserSubscribeUpdateResponse
-	(*MerchantApplyRequest)(nil),              // 16: web.MerchantApplyRequest
-	(*MerchantApplyResponse)(nil),             // 17: web.MerchantApplyResponse
-	(*MerchantStatusRequest)(nil),             // 18: web.MerchantStatusRequest
-	(*MerchantProfileRequest)(nil),            // 19: web.MerchantProfileRequest
-	(*MerchantCancelApplyRequest)(nil),        // 20: web.MerchantCancelApplyRequest
-	(*MerchantCancelApplyResponse)(nil),       // 21: web.MerchantCancelApplyResponse
-	(*MerchantPayTypeLimit)(nil),              // 22: web.MerchantPayTypeLimit
-	(*MerchantStatusResponse)(nil),            // 23: web.MerchantStatusResponse
-	(*MerchantInfoByTaskRequest)(nil),         // 24: web.MerchantInfoByTaskRequest
-	(*MerchantInfoForBuyerResponse)(nil),      // 25: web.MerchantInfoForBuyerResponse
-	(*MerchantTaskItem)(nil),                  // 26: web.MerchantTaskItem
-	(*MerchantTaskCreateRequest)(nil),         // 27: web.MerchantTaskCreateRequest
-	(*MerchantTaskCreateResponse)(nil),        // 28: web.MerchantTaskCreateResponse
-	(*MerchantTaskMyListRequest)(nil),         // 29: web.MerchantTaskMyListRequest
-	(*MerchantTaskMarketListRequest)(nil),     // 30: web.MerchantTaskMarketListRequest
-	(*MerchantTaskListResponse)(nil),          // 31: web.MerchantTaskListResponse
-	(*MerchantTaskDetailRequest)(nil),         // 32: web.MerchantTaskDetailRequest
-	(*MerchantTaskUpdateRequest)(nil),         // 33: web.MerchantTaskUpdateRequest
-	(*MerchantTaskUpdateResponse)(nil),        // 34: web.MerchantTaskUpdateResponse
-	(*MerchantTaskIdRequest)(nil),             // 35: web.MerchantTaskIdRequest
-	(*MerchantTaskActionResponse)(nil),        // 36: web.MerchantTaskActionResponse
-	(*MerchantPaytypeItem)(nil),               // 37: web.MerchantPaytypeItem
-	(*MerchantPaytypeCreateRequest)(nil),      // 38: web.MerchantPaytypeCreateRequest
-	(*MerchantPaytypeCreateResponse)(nil),     // 39: web.MerchantPaytypeCreateResponse
-	(*MerchantPaytypeUpdateRequest)(nil),      // 40: web.MerchantPaytypeUpdateRequest
-	(*MerchantPaytypeUpdateResponse)(nil),     // 41: web.MerchantPaytypeUpdateResponse
-	(*MerchantPaytypeListRequest)(nil),        // 42: web.MerchantPaytypeListRequest
-	(*MerchantPaytypeListResponse)(nil),       // 43: web.MerchantPaytypeListResponse
-	(*MerchantPaytypeInvalidateRequest)(nil),  // 44: web.MerchantPaytypeInvalidateRequest
-	(*MerchantPaytypeInvalidateResponse)(nil), // 45: web.MerchantPaytypeInvalidateResponse
-	(*MerchantOrderListItem)(nil),             // 46: web.MerchantOrderListItem
-	(*MerchantOrderItem)(nil),                 // 47: web.MerchantOrderItem
-	(*MerchantOrderCreateRequest)(nil),        // 48: web.MerchantOrderCreateRequest
-	(*MerchantOrderCreateResponse)(nil),       // 49: web.MerchantOrderCreateResponse
-	(*MerchantOrderDetailRequest)(nil),        // 50: web.MerchantOrderDetailRequest
-	(*MerchantOrderCancelRequest)(nil),        // 51: web.MerchantOrderCancelRequest
-	(*MerchantOrderIdRequest)(nil),            // 52: web.MerchantOrderIdRequest
-	(*MerchantOrderConfirmPayRequest)(nil),    // 53: web.MerchantOrderConfirmPayRequest
-	(*MerchantOrderAppealRequest)(nil),        // 54: web.MerchantOrderAppealRequest
-	(*MerchantOrderListRequest)(nil),          // 55: web.MerchantOrderListRequest
-	(*MerchantOrderListResponse)(nil),         // 56: web.MerchantOrderListResponse
-	(*MerchantOrderActionResponse)(nil),       // 57: web.MerchantOrderActionResponse
-	(*MerchantOrderPayRequest)(nil),           // 58: web.MerchantOrderPayRequest
-	(*MerchantOrderPayResponse)(nil),          // 59: web.MerchantOrderPayResponse
-	(*MerchantChatSendRequest)(nil),           // 60: web.MerchantChatSendRequest
-	(*MerchantChatSendResponse)(nil),          // 61: web.MerchantChatSendResponse
-	(*MerchantChatUnreadRequest)(nil),         // 62: web.MerchantChatUnreadRequest
-	(*MerchantChatUnreadResponse)(nil),        // 63: web.MerchantChatUnreadResponse
-	(*MerchantChatSessionListRequest)(nil),    // 64: web.MerchantChatSessionListRequest
-	(*MerchantChatSessionItem)(nil),           // 65: web.MerchantChatSessionItem
-	(*MerchantChatSessionListResponse)(nil),   // 66: web.MerchantChatSessionListResponse
-	(*MerchantChatMessageListRequest)(nil),    // 67: web.MerchantChatMessageListRequest
-	(*MerchantChatMessageItem)(nil),           // 68: web.MerchantChatMessageItem
-	(*MerchantChatMessageListResponse)(nil),   // 69: web.MerchantChatMessageListResponse
-	(*MerchantChatClearUnreadRequest)(nil),    // 70: web.MerchantChatClearUnreadRequest
-	(*MerchantChatClearUnreadResponse)(nil),   // 71: web.MerchantChatClearUnreadResponse
-	(*UserUnreadSummaryRequest)(nil),          // 72: web.UserUnreadSummaryRequest
-	(*UserUnreadSummaryResponse)(nil),         // 73: web.UserUnreadSummaryResponse
-	(*UserCmdItem)(nil),                       // 74: web.UserCmdItem
-	(*UserCmdListRequest)(nil),                // 75: web.UserCmdListRequest
-	(*UserCmdListResponse)(nil),               // 76: web.UserCmdListResponse
-	(*UserCmdSaveRequest)(nil),                // 77: web.UserCmdSaveRequest
-	(*UserCmdSaveResponse)(nil),               // 78: web.UserCmdSaveResponse
-	(*UserCmdDelRequest)(nil),                 // 79: web.UserCmdDelRequest
-	(*UserCmdDelResponse)(nil),                // 80: web.UserCmdDelResponse
-	(*UserSettingResponse_UserInfo)(nil),      // 81: web.UserSettingResponse.UserInfo
-	(*UserSettingResponse_ConfigInfo)(nil),    // 82: web.UserSettingResponse.ConfigInfo
-	nil,                                       // 83: web.MerchantStatusResponse.PayTypesEntry
-	nil,                                       // 84: web.MerchantInfoForBuyerResponse.PayTypesEntry
+	(*UserTotpOpenRequest)(nil),               // 6: web.UserTotpOpenRequest
+	(*UserTotpOpenResponse)(nil),              // 7: web.UserTotpOpenResponse
+	(*UserTotpCloseRequest)(nil),              // 8: web.UserTotpCloseRequest
+	(*UserTotpCloseResponse)(nil),             // 9: web.UserTotpCloseResponse
+	(*UserTotpVerifyRequest)(nil),             // 10: web.UserTotpVerifyRequest
+	(*UserTotpVerifyResponse)(nil),            // 11: web.UserTotpVerifyResponse
+	(*UserPasswordUpdateRequest)(nil),         // 12: web.UserPasswordUpdateRequest
+	(*UserPasswordUpdateResponse)(nil),        // 13: web.UserPasswordUpdateResponse
+	(*UserMobileUpdateRequest)(nil),           // 14: web.UserMobileUpdateRequest
+	(*UserMobileUpdateResponse)(nil),          // 15: web.UserMobileUpdateResponse
+	(*UserEmailUpdateRequest)(nil),            // 16: web.UserEmailUpdateRequest
+	(*UserEmailUpdateResponse)(nil),           // 17: web.UserEmailUpdateResponse
+	(*UserUsernameUpdateRequest)(nil),         // 18: web.UserUsernameUpdateRequest
+	(*UserUsernameUpdateResponse)(nil),        // 19: web.UserUsernameUpdateResponse
+	(*UserSubscribeUpdateRequest)(nil),        // 20: web.UserSubscribeUpdateRequest
+	(*UserSubscribeUpdateResponse)(nil),       // 21: web.UserSubscribeUpdateResponse
+	(*MerchantApplyRequest)(nil),              // 22: web.MerchantApplyRequest
+	(*MerchantApplyResponse)(nil),             // 23: web.MerchantApplyResponse
+	(*MerchantStatusRequest)(nil),             // 24: web.MerchantStatusRequest
+	(*MerchantProfileRequest)(nil),            // 25: web.MerchantProfileRequest
+	(*MerchantCancelApplyRequest)(nil),        // 26: web.MerchantCancelApplyRequest
+	(*MerchantCancelApplyResponse)(nil),       // 27: web.MerchantCancelApplyResponse
+	(*MerchantPayTypeLimit)(nil),              // 28: web.MerchantPayTypeLimit
+	(*MerchantStatusResponse)(nil),            // 29: web.MerchantStatusResponse
+	(*MerchantInfoByTaskRequest)(nil),         // 30: web.MerchantInfoByTaskRequest
+	(*MerchantInfoForBuyerResponse)(nil),      // 31: web.MerchantInfoForBuyerResponse
+	(*MerchantTaskItem)(nil),                  // 32: web.MerchantTaskItem
+	(*MerchantTaskCreateRequest)(nil),         // 33: web.MerchantTaskCreateRequest
+	(*MerchantTaskCreateResponse)(nil),        // 34: web.MerchantTaskCreateResponse
+	(*MerchantTaskMyListRequest)(nil),         // 35: web.MerchantTaskMyListRequest
+	(*MerchantTaskMarketListRequest)(nil),     // 36: web.MerchantTaskMarketListRequest
+	(*MerchantTaskListResponse)(nil),          // 37: web.MerchantTaskListResponse
+	(*MerchantTaskDetailRequest)(nil),         // 38: web.MerchantTaskDetailRequest
+	(*MerchantTaskUpdateRequest)(nil),         // 39: web.MerchantTaskUpdateRequest
+	(*MerchantTaskUpdateResponse)(nil),        // 40: web.MerchantTaskUpdateResponse
+	(*MerchantTaskIdRequest)(nil),             // 41: web.MerchantTaskIdRequest
+	(*MerchantTaskActionResponse)(nil),        // 42: web.MerchantTaskActionResponse
+	(*MerchantPaytypeItem)(nil),               // 43: web.MerchantPaytypeItem
+	(*MerchantPaytypeCreateRequest)(nil),      // 44: web.MerchantPaytypeCreateRequest
+	(*MerchantPaytypeCreateResponse)(nil),     // 45: web.MerchantPaytypeCreateResponse
+	(*MerchantPaytypeUpdateRequest)(nil),      // 46: web.MerchantPaytypeUpdateRequest
+	(*MerchantPaytypeUpdateResponse)(nil),     // 47: web.MerchantPaytypeUpdateResponse
+	(*MerchantPaytypeListRequest)(nil),        // 48: web.MerchantPaytypeListRequest
+	(*MerchantPaytypeListResponse)(nil),       // 49: web.MerchantPaytypeListResponse
+	(*MerchantPaytypeInvalidateRequest)(nil),  // 50: web.MerchantPaytypeInvalidateRequest
+	(*MerchantPaytypeInvalidateResponse)(nil), // 51: web.MerchantPaytypeInvalidateResponse
+	(*MerchantOrderListItem)(nil),             // 52: web.MerchantOrderListItem
+	(*MerchantOrderItem)(nil),                 // 53: web.MerchantOrderItem
+	(*MerchantOrderCreateRequest)(nil),        // 54: web.MerchantOrderCreateRequest
+	(*MerchantOrderCreateResponse)(nil),       // 55: web.MerchantOrderCreateResponse
+	(*MerchantOrderDetailRequest)(nil),        // 56: web.MerchantOrderDetailRequest
+	(*MerchantOrderCancelRequest)(nil),        // 57: web.MerchantOrderCancelRequest
+	(*MerchantOrderIdRequest)(nil),            // 58: web.MerchantOrderIdRequest
+	(*MerchantOrderConfirmPayRequest)(nil),    // 59: web.MerchantOrderConfirmPayRequest
+	(*MerchantOrderAppealRequest)(nil),        // 60: web.MerchantOrderAppealRequest
+	(*MerchantOrderListRequest)(nil),          // 61: web.MerchantOrderListRequest
+	(*MerchantOrderListResponse)(nil),         // 62: web.MerchantOrderListResponse
+	(*MerchantOrderActionResponse)(nil),       // 63: web.MerchantOrderActionResponse
+	(*MerchantOrderPayRequest)(nil),           // 64: web.MerchantOrderPayRequest
+	(*MerchantOrderPayResponse)(nil),          // 65: web.MerchantOrderPayResponse
+	(*MerchantChatSendRequest)(nil),           // 66: web.MerchantChatSendRequest
+	(*MerchantChatSendResponse)(nil),          // 67: web.MerchantChatSendResponse
+	(*MerchantChatUnreadRequest)(nil),         // 68: web.MerchantChatUnreadRequest
+	(*MerchantChatUnreadResponse)(nil),        // 69: web.MerchantChatUnreadResponse
+	(*MerchantChatSessionListRequest)(nil),    // 70: web.MerchantChatSessionListRequest
+	(*MerchantChatSessionItem)(nil),           // 71: web.MerchantChatSessionItem
+	(*MerchantChatSessionListResponse)(nil),   // 72: web.MerchantChatSessionListResponse
+	(*MerchantChatMessageListRequest)(nil),    // 73: web.MerchantChatMessageListRequest
+	(*MerchantChatMessageItem)(nil),           // 74: web.MerchantChatMessageItem
+	(*MerchantChatMessageListResponse)(nil),   // 75: web.MerchantChatMessageListResponse
+	(*MerchantChatClearUnreadRequest)(nil),    // 76: web.MerchantChatClearUnreadRequest
+	(*MerchantChatClearUnreadResponse)(nil),   // 77: web.MerchantChatClearUnreadResponse
+	(*UserUnreadSummaryRequest)(nil),          // 78: web.UserUnreadSummaryRequest
+	(*UserUnreadSummaryResponse)(nil),         // 79: web.UserUnreadSummaryResponse
+	(*UserCmdItem)(nil),                       // 80: web.UserCmdItem
+	(*UserCmdListRequest)(nil),                // 81: web.UserCmdListRequest
+	(*UserCmdListResponse)(nil),               // 82: web.UserCmdListResponse
+	(*UserCmdSaveRequest)(nil),                // 83: web.UserCmdSaveRequest
+	(*UserCmdSaveResponse)(nil),               // 84: web.UserCmdSaveResponse
+	(*UserCmdDelRequest)(nil),                 // 85: web.UserCmdDelRequest
+	(*UserCmdDelResponse)(nil),                // 86: web.UserCmdDelResponse
+	(*UserSettingResponse_UserInfo)(nil),      // 87: web.UserSettingResponse.UserInfo
+	(*UserSettingResponse_ConfigInfo)(nil),    // 88: web.UserSettingResponse.ConfigInfo
+	nil,                                       // 89: web.MerchantStatusResponse.PayTypesEntry
+	nil,                                       // 90: web.MerchantInfoForBuyerResponse.PayTypesEntry
 }
 var file_web_v1_user_proto_depIdxs = []int32{
-	81, // 0: web.UserSettingResponse.user_info:type_name -> web.UserSettingResponse.UserInfo
-	82, // 1: web.UserSettingResponse.setting:type_name -> web.UserSettingResponse.ConfigInfo
-	83, // 2: web.MerchantStatusResponse.pay_types:type_name -> web.MerchantStatusResponse.PayTypesEntry
-	84, // 3: web.MerchantInfoForBuyerResponse.pay_types:type_name -> web.MerchantInfoForBuyerResponse.PayTypesEntry
-	26, // 4: web.MerchantTaskListResponse.items:type_name -> web.MerchantTaskItem
-	37, // 5: web.MerchantPaytypeListResponse.items:type_name -> web.MerchantPaytypeItem
-	46, // 6: web.MerchantOrderListResponse.items:type_name -> web.MerchantOrderListItem
-	65, // 7: web.MerchantChatSessionListResponse.items:type_name -> web.MerchantChatSessionItem
-	68, // 8: web.MerchantChatMessageListResponse.items:type_name -> web.MerchantChatMessageItem
-	74, // 9: web.UserCmdListResponse.items:type_name -> web.UserCmdItem
-	22, // 10: web.MerchantStatusResponse.PayTypesEntry.value:type_name -> web.MerchantPayTypeLimit
-	22, // 11: web.MerchantInfoForBuyerResponse.PayTypesEntry.value:type_name -> web.MerchantPayTypeLimit
+	87, // 0: web.UserSettingResponse.user_info:type_name -> web.UserSettingResponse.UserInfo
+	88, // 1: web.UserSettingResponse.setting:type_name -> web.UserSettingResponse.ConfigInfo
+	89, // 2: web.MerchantStatusResponse.pay_types:type_name -> web.MerchantStatusResponse.PayTypesEntry
+	90, // 3: web.MerchantInfoForBuyerResponse.pay_types:type_name -> web.MerchantInfoForBuyerResponse.PayTypesEntry
+	32, // 4: web.MerchantTaskListResponse.items:type_name -> web.MerchantTaskItem
+	43, // 5: web.MerchantPaytypeListResponse.items:type_name -> web.MerchantPaytypeItem
+	52, // 6: web.MerchantOrderListResponse.items:type_name -> web.MerchantOrderListItem
+	71, // 7: web.MerchantChatSessionListResponse.items:type_name -> web.MerchantChatSessionItem
+	74, // 8: web.MerchantChatMessageListResponse.items:type_name -> web.MerchantChatMessageItem
+	80, // 9: web.UserCmdListResponse.items:type_name -> web.UserCmdItem
+	28, // 10: web.MerchantStatusResponse.PayTypesEntry.value:type_name -> web.MerchantPayTypeLimit
+	28, // 11: web.MerchantInfoForBuyerResponse.PayTypesEntry.value:type_name -> web.MerchantPayTypeLimit
 	0,  // 12: web.User.Detail:input_type -> web.UserDetailRequest
 	2,  // 13: web.User.Setting:input_type -> web.UserSettingRequest
 	4,  // 14: web.User.DetailUpdate:input_type -> web.UserDetailUpdateRequest
-	6,  // 15: web.User.PasswordUpdate:input_type -> web.UserPasswordUpdateRequest
-	8,  // 16: web.User.MobileUpdate:input_type -> web.UserMobileUpdateRequest
-	10, // 17: web.User.EmailUpdate:input_type -> web.UserEmailUpdateRequest
-	12, // 18: web.User.UsernameUpdate:input_type -> web.UserUsernameUpdateRequest
-	14, // 19: web.User.SubscribeUpdate:input_type -> web.UserSubscribeUpdateRequest
-	72, // 20: web.User.UnreadSummary:input_type -> web.UserUnreadSummaryRequest
-	75, // 21: web.User.UserCmdList:input_type -> web.UserCmdListRequest
-	77, // 22: web.User.UserCmdSave:input_type -> web.UserCmdSaveRequest
-	79, // 23: web.User.UserCmdDel:input_type -> web.UserCmdDelRequest
-	16, // 24: web.User.MerchantApply:input_type -> web.MerchantApplyRequest
-	18, // 25: web.User.MerchantStatus:input_type -> web.MerchantStatusRequest
-	19, // 26: web.User.MerchantProfile:input_type -> web.MerchantProfileRequest
-	20, // 27: web.User.MerchantCancelApply:input_type -> web.MerchantCancelApplyRequest
-	27, // 28: web.User.MerchantTaskCreate:input_type -> web.MerchantTaskCreateRequest
-	29, // 29: web.User.MerchantTaskMyList:input_type -> web.MerchantTaskMyListRequest
-	30, // 30: web.User.MerchantTaskMarketList:input_type -> web.MerchantTaskMarketListRequest
-	32, // 31: web.User.MerchantTaskDetail:input_type -> web.MerchantTaskDetailRequest
-	24, // 32: web.User.MerchantInfoByTask:input_type -> web.MerchantInfoByTaskRequest
-	33, // 33: web.User.MerchantTaskUpdate:input_type -> web.MerchantTaskUpdateRequest
-	35, // 34: web.User.MerchantTaskUp:input_type -> web.MerchantTaskIdRequest
-	35, // 35: web.User.MerchantTaskDown:input_type -> web.MerchantTaskIdRequest
-	35, // 36: web.User.MerchantTaskFinish:input_type -> web.MerchantTaskIdRequest
-	38, // 37: web.User.MerchantPaytypeCreate:input_type -> web.MerchantPaytypeCreateRequest
-	40, // 38: web.User.MerchantPaytypeUpdate:input_type -> web.MerchantPaytypeUpdateRequest
-	42, // 39: web.User.MerchantPaytypeList:input_type -> web.MerchantPaytypeListRequest
-	44, // 40: web.User.MerchantPaytypeInvalidate:input_type -> web.MerchantPaytypeInvalidateRequest
-	48, // 41: web.User.MerchantOrderCreate:input_type -> web.MerchantOrderCreateRequest
-	50, // 42: web.User.MerchantOrderDetail:input_type -> web.MerchantOrderDetailRequest
-	51, // 43: web.User.MerchantOrderCancel:input_type -> web.MerchantOrderCancelRequest
-	55, // 44: web.User.MerchantOrderList:input_type -> web.MerchantOrderListRequest
-	53, // 45: web.User.MerchantOrderConfirmPay:input_type -> web.MerchantOrderConfirmPayRequest
-	52, // 46: web.User.MerchantOrderUrge:input_type -> web.MerchantOrderIdRequest
-	54, // 47: web.User.MerchantOrderAppealSeller:input_type -> web.MerchantOrderAppealRequest
-	54, // 48: web.User.MerchantOrderAppealBuyer:input_type -> web.MerchantOrderAppealRequest
-	58, // 49: web.User.MerchantOrderPay:input_type -> web.MerchantOrderPayRequest
-	60, // 50: web.User.MerchantChatSend:input_type -> web.MerchantChatSendRequest
-	62, // 51: web.User.MerchantChatUnread:input_type -> web.MerchantChatUnreadRequest
-	64, // 52: web.User.MerchantChatSessionList:input_type -> web.MerchantChatSessionListRequest
-	67, // 53: web.User.MerchantChatMessageList:input_type -> web.MerchantChatMessageListRequest
-	70, // 54: web.User.MerchantChatClearUnread:input_type -> web.MerchantChatClearUnreadRequest
-	1,  // 55: web.User.Detail:output_type -> web.UserDetailResponse
-	3,  // 56: web.User.Setting:output_type -> web.UserSettingResponse
-	5,  // 57: web.User.DetailUpdate:output_type -> web.UserDetailUpdateResponse
-	7,  // 58: web.User.PasswordUpdate:output_type -> web.UserPasswordUpdateResponse
-	9,  // 59: web.User.MobileUpdate:output_type -> web.UserMobileUpdateResponse
-	11, // 60: web.User.EmailUpdate:output_type -> web.UserEmailUpdateResponse
-	13, // 61: web.User.UsernameUpdate:output_type -> web.UserUsernameUpdateResponse
-	15, // 62: web.User.SubscribeUpdate:output_type -> web.UserSubscribeUpdateResponse
-	73, // 63: web.User.UnreadSummary:output_type -> web.UserUnreadSummaryResponse
-	76, // 64: web.User.UserCmdList:output_type -> web.UserCmdListResponse
-	78, // 65: web.User.UserCmdSave:output_type -> web.UserCmdSaveResponse
-	80, // 66: web.User.UserCmdDel:output_type -> web.UserCmdDelResponse
-	17, // 67: web.User.MerchantApply:output_type -> web.MerchantApplyResponse
-	23, // 68: web.User.MerchantStatus:output_type -> web.MerchantStatusResponse
-	23, // 69: web.User.MerchantProfile:output_type -> web.MerchantStatusResponse
-	21, // 70: web.User.MerchantCancelApply:output_type -> web.MerchantCancelApplyResponse
-	28, // 71: web.User.MerchantTaskCreate:output_type -> web.MerchantTaskCreateResponse
-	31, // 72: web.User.MerchantTaskMyList:output_type -> web.MerchantTaskListResponse
-	31, // 73: web.User.MerchantTaskMarketList:output_type -> web.MerchantTaskListResponse
-	26, // 74: web.User.MerchantTaskDetail:output_type -> web.MerchantTaskItem
-	25, // 75: web.User.MerchantInfoByTask:output_type -> web.MerchantInfoForBuyerResponse
-	34, // 76: web.User.MerchantTaskUpdate:output_type -> web.MerchantTaskUpdateResponse
-	36, // 77: web.User.MerchantTaskUp:output_type -> web.MerchantTaskActionResponse
-	36, // 78: web.User.MerchantTaskDown:output_type -> web.MerchantTaskActionResponse
-	36, // 79: web.User.MerchantTaskFinish:output_type -> web.MerchantTaskActionResponse
-	39, // 80: web.User.MerchantPaytypeCreate:output_type -> web.MerchantPaytypeCreateResponse
-	41, // 81: web.User.MerchantPaytypeUpdate:output_type -> web.MerchantPaytypeUpdateResponse
-	43, // 82: web.User.MerchantPaytypeList:output_type -> web.MerchantPaytypeListResponse
-	45, // 83: web.User.MerchantPaytypeInvalidate:output_type -> web.MerchantPaytypeInvalidateResponse
-	49, // 84: web.User.MerchantOrderCreate:output_type -> web.MerchantOrderCreateResponse
-	47, // 85: web.User.MerchantOrderDetail:output_type -> web.MerchantOrderItem
-	57, // 86: web.User.MerchantOrderCancel:output_type -> web.MerchantOrderActionResponse
-	56, // 87: web.User.MerchantOrderList:output_type -> web.MerchantOrderListResponse
-	57, // 88: web.User.MerchantOrderConfirmPay:output_type -> web.MerchantOrderActionResponse
-	57, // 89: web.User.MerchantOrderUrge:output_type -> web.MerchantOrderActionResponse
-	57, // 90: web.User.MerchantOrderAppealSeller:output_type -> web.MerchantOrderActionResponse
-	57, // 91: web.User.MerchantOrderAppealBuyer:output_type -> web.MerchantOrderActionResponse
-	59, // 92: web.User.MerchantOrderPay:output_type -> web.MerchantOrderPayResponse
-	61, // 93: web.User.MerchantChatSend:output_type -> web.MerchantChatSendResponse
-	63, // 94: web.User.MerchantChatUnread:output_type -> web.MerchantChatUnreadResponse
-	66, // 95: web.User.MerchantChatSessionList:output_type -> web.MerchantChatSessionListResponse
-	69, // 96: web.User.MerchantChatMessageList:output_type -> web.MerchantChatMessageListResponse
-	71, // 97: web.User.MerchantChatClearUnread:output_type -> web.MerchantChatClearUnreadResponse
-	55, // [55:98] is the sub-list for method output_type
-	12, // [12:55] is the sub-list for method input_type
+	12, // 15: web.User.PasswordUpdate:input_type -> web.UserPasswordUpdateRequest
+	14, // 16: web.User.MobileUpdate:input_type -> web.UserMobileUpdateRequest
+	16, // 17: web.User.EmailUpdate:input_type -> web.UserEmailUpdateRequest
+	18, // 18: web.User.UsernameUpdate:input_type -> web.UserUsernameUpdateRequest
+	20, // 19: web.User.SubscribeUpdate:input_type -> web.UserSubscribeUpdateRequest
+	78, // 20: web.User.UnreadSummary:input_type -> web.UserUnreadSummaryRequest
+	81, // 21: web.User.UserCmdList:input_type -> web.UserCmdListRequest
+	83, // 22: web.User.UserCmdSave:input_type -> web.UserCmdSaveRequest
+	85, // 23: web.User.UserCmdDel:input_type -> web.UserCmdDelRequest
+	22, // 24: web.User.MerchantApply:input_type -> web.MerchantApplyRequest
+	24, // 25: web.User.MerchantStatus:input_type -> web.MerchantStatusRequest
+	25, // 26: web.User.MerchantProfile:input_type -> web.MerchantProfileRequest
+	26, // 27: web.User.MerchantCancelApply:input_type -> web.MerchantCancelApplyRequest
+	33, // 28: web.User.MerchantTaskCreate:input_type -> web.MerchantTaskCreateRequest
+	35, // 29: web.User.MerchantTaskMyList:input_type -> web.MerchantTaskMyListRequest
+	36, // 30: web.User.MerchantTaskMarketList:input_type -> web.MerchantTaskMarketListRequest
+	38, // 31: web.User.MerchantTaskDetail:input_type -> web.MerchantTaskDetailRequest
+	30, // 32: web.User.MerchantInfoByTask:input_type -> web.MerchantInfoByTaskRequest
+	39, // 33: web.User.MerchantTaskUpdate:input_type -> web.MerchantTaskUpdateRequest
+	41, // 34: web.User.MerchantTaskUp:input_type -> web.MerchantTaskIdRequest
+	41, // 35: web.User.MerchantTaskDown:input_type -> web.MerchantTaskIdRequest
+	41, // 36: web.User.MerchantTaskFinish:input_type -> web.MerchantTaskIdRequest
+	44, // 37: web.User.MerchantPaytypeCreate:input_type -> web.MerchantPaytypeCreateRequest
+	46, // 38: web.User.MerchantPaytypeUpdate:input_type -> web.MerchantPaytypeUpdateRequest
+	48, // 39: web.User.MerchantPaytypeList:input_type -> web.MerchantPaytypeListRequest
+	50, // 40: web.User.MerchantPaytypeInvalidate:input_type -> web.MerchantPaytypeInvalidateRequest
+	54, // 41: web.User.MerchantOrderCreate:input_type -> web.MerchantOrderCreateRequest
+	56, // 42: web.User.MerchantOrderDetail:input_type -> web.MerchantOrderDetailRequest
+	57, // 43: web.User.MerchantOrderCancel:input_type -> web.MerchantOrderCancelRequest
+	61, // 44: web.User.MerchantOrderList:input_type -> web.MerchantOrderListRequest
+	59, // 45: web.User.MerchantOrderConfirmPay:input_type -> web.MerchantOrderConfirmPayRequest
+	58, // 46: web.User.MerchantOrderUrge:input_type -> web.MerchantOrderIdRequest
+	60, // 47: web.User.MerchantOrderAppealSeller:input_type -> web.MerchantOrderAppealRequest
+	60, // 48: web.User.MerchantOrderAppealBuyer:input_type -> web.MerchantOrderAppealRequest
+	64, // 49: web.User.MerchantOrderPay:input_type -> web.MerchantOrderPayRequest
+	66, // 50: web.User.MerchantChatSend:input_type -> web.MerchantChatSendRequest
+	68, // 51: web.User.MerchantChatUnread:input_type -> web.MerchantChatUnreadRequest
+	70, // 52: web.User.MerchantChatSessionList:input_type -> web.MerchantChatSessionListRequest
+	73, // 53: web.User.MerchantChatMessageList:input_type -> web.MerchantChatMessageListRequest
+	76, // 54: web.User.MerchantChatClearUnread:input_type -> web.MerchantChatClearUnreadRequest
+	6,  // 55: web.User.TotpOpen:input_type -> web.UserTotpOpenRequest
+	8,  // 56: web.User.TotpClose:input_type -> web.UserTotpCloseRequest
+	10, // 57: web.User.TotpVerify:input_type -> web.UserTotpVerifyRequest
+	1,  // 58: web.User.Detail:output_type -> web.UserDetailResponse
+	3,  // 59: web.User.Setting:output_type -> web.UserSettingResponse
+	5,  // 60: web.User.DetailUpdate:output_type -> web.UserDetailUpdateResponse
+	13, // 61: web.User.PasswordUpdate:output_type -> web.UserPasswordUpdateResponse
+	15, // 62: web.User.MobileUpdate:output_type -> web.UserMobileUpdateResponse
+	17, // 63: web.User.EmailUpdate:output_type -> web.UserEmailUpdateResponse
+	19, // 64: web.User.UsernameUpdate:output_type -> web.UserUsernameUpdateResponse
+	21, // 65: web.User.SubscribeUpdate:output_type -> web.UserSubscribeUpdateResponse
+	79, // 66: web.User.UnreadSummary:output_type -> web.UserUnreadSummaryResponse
+	82, // 67: web.User.UserCmdList:output_type -> web.UserCmdListResponse
+	84, // 68: web.User.UserCmdSave:output_type -> web.UserCmdSaveResponse
+	86, // 69: web.User.UserCmdDel:output_type -> web.UserCmdDelResponse
+	23, // 70: web.User.MerchantApply:output_type -> web.MerchantApplyResponse
+	29, // 71: web.User.MerchantStatus:output_type -> web.MerchantStatusResponse
+	29, // 72: web.User.MerchantProfile:output_type -> web.MerchantStatusResponse
+	27, // 73: web.User.MerchantCancelApply:output_type -> web.MerchantCancelApplyResponse
+	34, // 74: web.User.MerchantTaskCreate:output_type -> web.MerchantTaskCreateResponse
+	37, // 75: web.User.MerchantTaskMyList:output_type -> web.MerchantTaskListResponse
+	37, // 76: web.User.MerchantTaskMarketList:output_type -> web.MerchantTaskListResponse
+	32, // 77: web.User.MerchantTaskDetail:output_type -> web.MerchantTaskItem
+	31, // 78: web.User.MerchantInfoByTask:output_type -> web.MerchantInfoForBuyerResponse
+	40, // 79: web.User.MerchantTaskUpdate:output_type -> web.MerchantTaskUpdateResponse
+	42, // 80: web.User.MerchantTaskUp:output_type -> web.MerchantTaskActionResponse
+	42, // 81: web.User.MerchantTaskDown:output_type -> web.MerchantTaskActionResponse
+	42, // 82: web.User.MerchantTaskFinish:output_type -> web.MerchantTaskActionResponse
+	45, // 83: web.User.MerchantPaytypeCreate:output_type -> web.MerchantPaytypeCreateResponse
+	47, // 84: web.User.MerchantPaytypeUpdate:output_type -> web.MerchantPaytypeUpdateResponse
+	49, // 85: web.User.MerchantPaytypeList:output_type -> web.MerchantPaytypeListResponse
+	51, // 86: web.User.MerchantPaytypeInvalidate:output_type -> web.MerchantPaytypeInvalidateResponse
+	55, // 87: web.User.MerchantOrderCreate:output_type -> web.MerchantOrderCreateResponse
+	53, // 88: web.User.MerchantOrderDetail:output_type -> web.MerchantOrderItem
+	63, // 89: web.User.MerchantOrderCancel:output_type -> web.MerchantOrderActionResponse
+	62, // 90: web.User.MerchantOrderList:output_type -> web.MerchantOrderListResponse
+	63, // 91: web.User.MerchantOrderConfirmPay:output_type -> web.MerchantOrderActionResponse
+	63, // 92: web.User.MerchantOrderUrge:output_type -> web.MerchantOrderActionResponse
+	63, // 93: web.User.MerchantOrderAppealSeller:output_type -> web.MerchantOrderActionResponse
+	63, // 94: web.User.MerchantOrderAppealBuyer:output_type -> web.MerchantOrderActionResponse
+	65, // 95: web.User.MerchantOrderPay:output_type -> web.MerchantOrderPayResponse
+	67, // 96: web.User.MerchantChatSend:output_type -> web.MerchantChatSendResponse
+	69, // 97: web.User.MerchantChatUnread:output_type -> web.MerchantChatUnreadResponse
+	72, // 98: web.User.MerchantChatSessionList:output_type -> web.MerchantChatSessionListResponse
+	75, // 99: web.User.MerchantChatMessageList:output_type -> web.MerchantChatMessageListResponse
+	77, // 100: web.User.MerchantChatClearUnread:output_type -> web.MerchantChatClearUnreadResponse
+	7,  // 101: web.User.TotpOpen:output_type -> web.UserTotpOpenResponse
+	9,  // 102: web.User.TotpClose:output_type -> web.UserTotpCloseResponse
+	11, // 103: web.User.TotpVerify:output_type -> web.UserTotpVerifyResponse
+	58, // [58:104] is the sub-list for method output_type
+	12, // [12:58] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
 	12, // [12:12] is the sub-list for extension extendee
 	0,  // [0:12] is the sub-list for field type_name
@@ -6232,14 +6606,14 @@ func file_web_v1_user_proto_init() {
 	if File_web_v1_user_proto != nil {
 		return
 	}
-	file_web_v1_user_proto_msgTypes[29].OneofWrappers = []any{}
+	file_web_v1_user_proto_msgTypes[35].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_web_v1_user_proto_rawDesc), len(file_web_v1_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   85,
+			NumMessages:   91,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

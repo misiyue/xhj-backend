@@ -214,7 +214,9 @@ type AuthLoginResponse struct {
 	// 过期时间
 	ExpiresIn int32 `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
 	// 是否已设置交易密码（0/1）
-	IsTrans       int32 `protobuf:"varint,4,opt,name=is_trans,json=isTrans,proto3" json:"is_trans,omitempty"`
+	IsTrans int32 `protobuf:"varint,4,opt,name=is_trans,json=isTrans,proto3" json:"is_trans,omitempty"`
+	// 是否已绑定谷歌验证器（0/1）。为 1 时 access_token 只能调用 /api/v1/user/totp/verify
+	TotpEnabled   int32 `protobuf:"varint,5,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -273,6 +275,13 @@ func (x *AuthLoginResponse) GetExpiresIn() int32 {
 func (x *AuthLoginResponse) GetIsTrans() int32 {
 	if x != nil {
 		return x.IsTrans
+	}
+	return 0
+}
+
+func (x *AuthLoginResponse) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
 	}
 	return 0
 }
@@ -962,10 +971,12 @@ func (x *AuthOauthLoginResponse) GetBindToken() string {
 }
 
 type Authorize struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
-	ExpiresIn     int32                  `protobuf:"varint,2,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
-	Type          string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	ExpiresIn   int32                  `protobuf:"varint,2,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	Type        string                 `protobuf:"bytes,3,opt,name=type,proto3" json:"type,omitempty"`
+	// 是否已绑定谷歌验证器（0/1）。为 1 时 access_token 只能调用 /api/v1/user/totp/verify
+	TotpEnabled   int32 `protobuf:"varint,4,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1019,6 +1030,13 @@ func (x *Authorize) GetType() string {
 		return x.Type
 	}
 	return ""
+}
+
+func (x *Authorize) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
+	}
+	return 0
 }
 
 type AuthOAuthBindRequest struct {
@@ -1197,7 +1215,9 @@ type AuthEmailLoginResponse struct {
 	// token
 	AccessToken string `protobuf:"bytes,2,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	// 过期时间
-	ExpiresIn     int32 `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	ExpiresIn int32 `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	// 是否已绑定谷歌验证器（0/1）。为 1 时 access_token 只能调用 /api/v1/user/totp/verify
+	TotpEnabled   int32 `protobuf:"varint,4,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1249,6 +1269,13 @@ func (x *AuthEmailLoginResponse) GetAccessToken() string {
 func (x *AuthEmailLoginResponse) GetExpiresIn() int32 {
 	if x != nil {
 		return x.ExpiresIn
+	}
+	return 0
+}
+
+func (x *AuthEmailLoginResponse) GetTotpEnabled() int32 {
+	if x != nil {
+		return x.TotpEnabled
 	}
 	return 0
 }
@@ -1351,13 +1378,14 @@ const file_web_v1_auth_proto_rawDesc = "" +
 	"\x13AuthCaptchaResponse\x12\x1e\n" +
 	"\avoucher\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\avoucher\x12\x1e\n" +
 	"\acaptcha\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\acaptcha\x128\n" +
-	"\x15disable_login_captcha\x18\x03 \x01(\bB\x04\xe2A\x01\x02R\x13disableLoginCaptcha\"\x9c\x01\n" +
+	"\x15disable_login_captcha\x18\x03 \x01(\bB\x04\xe2A\x01\x02R\x13disableLoginCaptcha\"\xc5\x01\n" +
 	"\x11AuthLoginResponse\x12\x18\n" +
 	"\x04type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04type\x12'\n" +
 	"\faccess_token\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vaccessToken\x12#\n" +
 	"\n" +
 	"expires_in\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\texpiresIn\x12\x1f\n" +
-	"\bis_trans\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\aisTrans\"\xcb\x02\n" +
+	"\bis_trans\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\aisTrans\x12'\n" +
+	"\ftotp_enabled\x18\x05 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\"\xcb\x02\n" +
 	"\x13AuthRegisterRequest\x12%\n" +
 	"\bnickname\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x02\x18\x14R\bnickname\x12\x16\n" +
 	"\x06mobile\x18\x02 \x01(\tR\x06mobile\x12\x14\n" +
@@ -1406,12 +1434,13 @@ const file_web_v1_auth_proto_rawDesc = "" +
 	"\fis_authorize\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\visAuthorize\x122\n" +
 	"\tauthorize\x18\x02 \x01(\v2\x0e.web.AuthorizeB\x04\xe2A\x01\x02R\tauthorize\x12#\n" +
 	"\n" +
-	"bind_token\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\tbindToken\"s\n" +
+	"bind_token\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\tbindToken\"\x9c\x01\n" +
 	"\tAuthorize\x12'\n" +
 	"\faccess_token\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vaccessToken\x12#\n" +
 	"\n" +
 	"expires_in\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\texpiresIn\x12\x18\n" +
-	"\x04type\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x04type\"\x8f\x01\n" +
+	"\x04type\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x04type\x12'\n" +
+	"\ftotp_enabled\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\"\x8f\x01\n" +
 	"\x14AuthOAuthBindRequest\x12*\n" +
 	"\n" +
 	"bind_token\x18\x01 \x01(\tB\v\xe2A\x01\x02\xbaH\x04r\x02\x10\x01R\tbindToken\x12#\n" +
@@ -1423,12 +1452,13 @@ const file_web_v1_auth_proto_rawDesc = "" +
 	"\x05email\x18\x01 \x01(\tB\v\xe2A\x01\x02\xbaH\x04r\x02\x10\x01R\x05email\x12+\n" +
 	"\n" +
 	"email_code\x18\x02 \x01(\tB\f\xe2A\x01\x02\xbaH\x05r\x03\x98\x01\x06R\temailCode\x128\n" +
-	"\bplatform\x18\x03 \x01(\tB\x1c\xe2A\x01\x02\xbaH\x15r\x13R\x03webR\awindowsR\x03macR\bplatform\"\x80\x01\n" +
+	"\bplatform\x18\x03 \x01(\tB\x1c\xe2A\x01\x02\xbaH\x15r\x13R\x03webR\awindowsR\x03macR\bplatform\"\xa9\x01\n" +
 	"\x16AuthEmailLoginResponse\x12\x18\n" +
 	"\x04type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04type\x12'\n" +
 	"\faccess_token\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vaccessToken\x12#\n" +
 	"\n" +
-	"expires_in\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\texpiresIn\"@\n" +
+	"expires_in\x18\x03 \x01(\x05B\x04\xe2A\x01\x02R\texpiresIn\x12'\n" +
+	"\ftotp_enabled\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\vtotpEnabled\"@\n" +
 	"\x11AuthCancelRequest\x12+\n" +
 	"\n" +
 	"email_code\x18\x01 \x01(\tB\f\xe2A\x01\x02\xbaH\x05r\x03\x98\x01\x06R\temailCode\"\x14\n" +

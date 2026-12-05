@@ -135,6 +135,8 @@ message AuthLoginResponse{
   int32 expires_in = 3[(google.api.field_behavior) = REQUIRED];
   // 是否已设置交易密码（0/1）
   int32 is_trans = 4 [(google.api.field_behavior) = REQUIRED];
+  // 是否已绑定谷歌验证器（0/1）。为 1 时 access_token 只能调用 /api/v1/user/totp/verify
+  int32 totp_enabled = 5 [(google.api.field_behavior) = REQUIRED];
 }
 
 // 注册接口请求参数
@@ -231,6 +233,8 @@ message Authorize{
   string access_token = 1 [(google.api.field_behavior) = REQUIRED];
   int32 expires_in = 2 [(google.api.field_behavior) = REQUIRED];
   string type = 3 [(google.api.field_behavior) = REQUIRED];
+  // 是否已绑定谷歌验证器（0/1）。为 1 时 access_token 只能调用 /api/v1/user/totp/verify
+  int32 totp_enabled = 4 [(google.api.field_behavior) = REQUIRED];
 }
 
 
@@ -262,6 +266,8 @@ message AuthEmailLoginResponse{
   string access_token = 2 [(google.api.field_behavior) = REQUIRED];
   // 过期时间
   int32 expires_in = 3 [(google.api.field_behavior) = REQUIRED];
+  // 是否已绑定谷歌验证器（0/1）。为 1 时 access_token 只能调用 /api/v1/user/totp/verify
+  int32 totp_enabled = 4 [(google.api.field_behavior) = REQUIRED];
 }
 
 // 注销账号请求参数

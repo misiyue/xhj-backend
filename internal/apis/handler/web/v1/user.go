@@ -86,20 +86,20 @@ func (u *User) Detail(ctx context.Context, _ *web.UserDetailRequest) (*web.UserD
 	}
 
 	return &web.UserDetailResponse{
-		Id:       int32(user.Id),
-		UserId:   int32(user.UserId),
-		Username: user.Username,
-		Mobile:   lo.FromPtr(user.Mobile),
-		Nickname: user.Nickname,
-		Avatar:   user.Avatar,
-		Gender:   int32(user.Gender),
-		Motto:    user.Motto,
-		Email:    user.Email,
-		Birthday: user.Birthday,
-		Uuid:     int32(user.Uuid),
-		UserCode:  user.UserCode,
-		IsTrans:   int32(user.IsTrans),
-		CreatedAt: timeutil.FormatDatetime(user.CreatedAt),
+		Id:          int32(user.Id),
+		UserId:      int32(user.UserId),
+		Username:    user.Username,
+		Mobile:      lo.FromPtr(user.Mobile),
+		Nickname:    user.Nickname,
+		Avatar:      user.Avatar,
+		Gender:      int32(user.Gender),
+		Motto:       user.Motto,
+		Email:       user.Email,
+		Birthday:    user.Birthday,
+		Uuid:        int32(user.Uuid),
+		UserCode:    user.UserCode,
+		IsTrans:     int32(user.IsTrans),
+		CreatedAt:   timeutil.FormatDatetime(user.CreatedAt),
 		IsSubscribe: int32(user.IsSubscribe),
 		UnUpdateAt: func() string {
 			if user.UnUpdateAt == nil {
@@ -109,6 +109,7 @@ func (u *User) Detail(ctx context.Context, _ *web.UserDetailRequest) (*web.UserD
 		}(),
 		UnUpdateEnable: usernameUpdateEnable(user.UnUpdateAt),
 		Level:          int32(user.Level),
+		TotpEnabled:    int32(user.TotpEnabled),
 	}, nil
 }
 

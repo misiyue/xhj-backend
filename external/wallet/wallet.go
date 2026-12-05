@@ -1,11 +1,11 @@
 package wallet
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -191,9 +191,21 @@ type FreezeAccountData struct {
 
 // --- API methods ---
 
-func (c *Client) doPost(path string, params url.Values) (body []byte, status int, err error) {
+func (c *Client) doPost(path string, payload any) (body []byte, status int, err error) {
 	reqURL := c.BaseURL + path
-	resp, err := c.HTTPClient.Post(reqURL, "application/x-www-form-urlencoded", strings.NewReader(params.Encode()))
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return nil, 0, fmt.Errorf("wallet api encode request failed: %w", err)
+	}
+	req, err := http.NewRequest(http.MethodPost, reqURL, bytes.NewReader(raw))
+	if err != nil {
+		return nil, 0, fmt.Errorf("wallet api request failed: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if c.Key != "" {
+		req.Header.Set("X-Thirdparty-Key", c.Key)
+	}
+	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return nil, 0, fmt.Errorf("wallet api request failed: %w", err)
 	}
@@ -215,9 +227,9 @@ func truncateBody(b []byte, n int) string {
 	return s
 }
 
-// post sends a POST request with form-encoded body and decodes the JSON response.
-func (c *Client) post(path string, params url.Values) (*apiResponse, error) {
-	body, status, err := c.doPost(path, params)
+// post sends a POST request with a JSON body and decodes the JSON response.
+func (c *Client) post(path string, payload any) (*apiResponse, error) {
+	body, status, err := c.doPost(path, payload)
 	if err != nil {
 		return nil, err
 	}
@@ -239,15 +251,15 @@ func (c *Client) post(path string, params url.Values) (*apiResponse, error) {
 
 // RegisterThirdParty registers a third-party user on the wallet platform.
 func (c *Client) RegisterThirdParty(phone, password, thirdUID string) (*RegisterData, error) {
-	params := url.Values{}
-	params.Set("phone", phone)
-	params.Set("password", password)
-	params.Set("third_uid", thirdUID)
-	params.Set("channel", "1")
-	params.Set("type", "1")
-	params.Set("key", c.Key)
+	payload := map[string]any{
+		"phone":     phone,
+		"password":  password,
+		"third_uid": thirdUID,
+		"channel":   1,
+		"type":      1,
+	}
 
-	resp, err := c.post("/order/register_thirdparty", params)
+	resp, err := c.post("/order/register_thirdparty", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -261,12 +273,12 @@ func (c *Client) RegisterThirdParty(phone, password, thirdUID string) (*Register
 
 // GetAccountAssets retrieves the asset list for a user.
 func (c *Client) GetAccountAssets(uid string, uUID int) (map[string]*AccountAsset, error) {
-	params := url.Values{}
-	params.Set("uid", uid)
-	params.Set("u_uid", fmt.Sprintf("%d", uUID))
-	params.Set("key", c.Key)
+	payload := map[string]any{
+		"uid":   uid,
+		"u_uid": uUID,
+	}
 
-	resp, err := c.post("/order/third_userAccount", params)
+	resp, err := c.post("/order/third_userAccount", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -280,16 +292,16 @@ func (c *Client) GetAccountAssets(uid string, uUID int) (map[string]*AccountAsse
 
 // SendFunds performs an in-platform transfer between two wallet users.
 func (c *Client) SendFunds(sendUID, recvUID int, amount float64, remark string) (*TransferData, error) {
-	params := url.Values{}
-	params.Set("senduid", fmt.Sprintf("%d", sendUID))
-	params.Set("recvuid", fmt.Sprintf("%d", recvUID))
-	params.Set("Amount", fmt.Sprintf("%g", amount))
-	params.Set("key", c.Key)
+	payload := map[string]any{
+		"senduid": sendUID,
+		"recvuid": recvUID,
+		"Amount":  amount,
+	}
 	if remark != "" {
-		params.Set("remark", remark)
+		payload["remark"] = remark
 	}
 
-	resp, err := c.post("/order/sendfunds_thirdparty", params)
+	resp, err := c.post("/order/sendfunds_thirdparty", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -303,12 +315,13 @@ func (c *Client) SendFunds(sendUID, recvUID int, amount float64, remark string) 
 
 // GetUserFunds queries the balance for a specific currency type.
 func (c *Client) GetUserFunds(uid int, fundsType string, userPassword string) (*BalanceData, error) {
-	params := url.Values{}
-	params.Set("uid", fmt.Sprintf("%d", uid))
-	params.Set("fundstype", fundsType)
-	params.Set("key", userPassword)
+	payload := map[string]any{
+		"uid":       uid,
+		"fundstype": fundsType,
+		"key":       userPassword,
+	}
 
-	resp, err := c.post("/order/getuserfunds_thirdparty", params)
+	resp, err := c.post("/order/getuserfunds_thirdparty", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -322,13 +335,13 @@ func (c *Client) GetUserFunds(uid int, fundsType string, userPassword string) (*
 
 // GetBillList retrieves the billing history for a user.
 func (c *Client) GetBillList(uUID int, page, pageSize int) (*BillListData, error) {
-	params := url.Values{}
-	params.Set("u_uid", fmt.Sprintf("%d", uUID))
-	params.Set("key", c.Key)
-	params.Set("page", fmt.Sprintf("%d", page))
-	params.Set("pagesize", fmt.Sprintf("%d", pageSize))
+	payload := map[string]any{
+		"u_uid":    uUID,
+		"page":     page,
+		"pagesize": pageSize,
+	}
 
-	resp, err := c.post("/bill/thirdBillListall", params)
+	resp, err := c.post("/bill/thirdBillListall", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -342,11 +355,11 @@ func (c *Client) GetBillList(uUID int, page, pageSize int) (*BillListData, error
 
 // GetPayInfo retrieves the USDT-TRC recharge address.
 func (c *Client) GetPayInfo(uUID int) (*PayInfoData, error) {
-	params := url.Values{}
-	params.Set("u_uid", fmt.Sprintf("%d", uUID))
-	params.Set("key", c.Key)
+	payload := map[string]any{
+		"u_uid": uUID,
+	}
 
-	resp, err := c.post("/order/payInfo", params)
+	resp, err := c.post("/order/payInfo", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -360,15 +373,15 @@ func (c *Client) GetPayInfo(uUID int) (*PayInfoData, error) {
 
 // SubmitChainTransfer initiates an on-chain transfer.
 func (c *Client) SubmitChainTransfer(uUID int, currencyID int, amount float64, toAddress string, code string) (*ChainTransferData, error) {
-	params := url.Values{}
-	params.Set("u_uid", fmt.Sprintf("%d", uUID))
-	params.Set("currency_id", fmt.Sprintf("%d", currencyID))
-	params.Set("amount", fmt.Sprintf("%g", amount))
-	params.Set("to_address", toAddress)
-	params.Set("key", c.Key)
-	params.Set("code", code)
+	payload := map[string]any{
+		"u_uid":       uUID,
+		"currency_id": currencyID,
+		"amount":      amount,
+		"to_address":  toAddress,
+		"code":        code,
+	}
 
-	resp, err := c.post("/order/submitTransfer_thirdparty", params)
+	resp, err := c.post("/order/submitTransfer_thirdparty", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -382,12 +395,12 @@ func (c *Client) SubmitChainTransfer(uUID int, currencyID int, amount float64, t
 
 // GetKYCStatus queries the KYC status for a user.
 func (c *Client) GetKYCStatus(uid string, uUID int) (*KYCStatusData, error) {
-	params := url.Values{}
-	params.Set("uid", uid)
-	params.Set("u_uid", fmt.Sprintf("%d", uUID))
-	params.Set("key", c.Key)
+	payload := map[string]any{
+		"uid":   uid,
+		"u_uid": uUID,
+	}
 
-	resp, err := c.post("/order/getKycStatus", params)
+	resp, err := c.post("/order/getKycStatus", payload)
 	if err != nil {
 		return nil, err
 	}
@@ -401,14 +414,14 @@ func (c *Client) GetKYCStatus(uid string, uUID int) (*KYCStatusData, error) {
 
 // FreezeAccount freezes user assets. On success returns data.bill_id (0 if absent or unparsable).
 func (c *Client) FreezeAccount(uid string, uUID int, amount float64, currencyID int) (billID int, err error) {
-	params := url.Values{}
-	params.Set("uid", uid)
-	params.Set("u_uid", fmt.Sprintf("%d", uUID))
-	params.Set("amount", fmt.Sprintf("%g", amount))
-	params.Set("currency_id", fmt.Sprintf("%d", currencyID))
-	params.Set("key", c.Key)
+	payload := map[string]any{
+		"uid":         uid,
+		"u_uid":       uUID,
+		"amount":      amount,
+		"currency_id": currencyID,
+	}
 
-	resp, err := c.post("/order/freezeAccount", params)
+	resp, err := c.post("/order/freezeAccount", payload)
 	if err != nil {
 		return 0, err
 	}

@@ -102,6 +102,15 @@ func NewJwtMiddleware[T IClaims](
 		c.Request = c.Request.WithContext(ctx)
 		c.Set(JWTAuthID, claims.Metadata.GetAuthID())
 
+		if pending, ok := any(claims.Metadata).(interface{ TotpPending() bool }); ok && pending.TotpPending() {
+			if c.Request.URL.Path != "/api/v1/user/totp/verify" {
+				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"code": 403, "message": "请先完成谷歌验证"})
+				return
+			}
+			c.Next()
+			return
+		}
+
 		expiresAt := claims.ExpiresAt.Unix()
 		// 提前15分钟刷新token
 		if expiresAt-time.Now().Unix() < 900 {

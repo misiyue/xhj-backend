@@ -104,6 +104,9 @@ func (s *Server) onAuthorize(ctx context.Context, token string) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
+	if claims.Metadata.TotpPending() {
+		return 0, fmt.Errorf("请先完成谷歌验证")
+	}
 
 	return int64(claims.Metadata.UserId), nil
 }

@@ -29,22 +29,35 @@ func TestInitTrimsTrailingSlash(t *testing.T) {
 	}
 }
 
+func decodeJSONBody(t *testing.T, r *http.Request) map[string]any {
+	t.Helper()
+	if ct := r.Header.Get("Content-Type"); ct != "application/json" {
+		t.Errorf("Content-Type = %q, want application/json", ct)
+	}
+	var body map[string]any
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		t.Fatalf("decode json body: %v", err)
+	}
+	return body
+}
+
 func TestRegisterThirdParty(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/order/register_thirdparty" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
-		if err := r.ParseForm(); err != nil {
-			t.Fatalf("ParseForm failed: %v", err)
+		body := decodeJSONBody(t, r)
+		if body["phone"] != "13800138000" {
+			t.Errorf("phone = %v, want %q", body["phone"], "13800138000")
 		}
-		if r.FormValue("phone") != "13800138000" {
-			t.Errorf("phone = %q, want %q", r.FormValue("phone"), "13800138000")
+		if r.Header.Get("X-Thirdparty-Key") != "mh13813M" {
+			t.Errorf("X-Thirdparty-Key = %q, want %q", r.Header.Get("X-Thirdparty-Key"), "mh13813M")
 		}
-		if r.FormValue("key") != "mh13813M" {
-			t.Errorf("key = %q, want %q", r.FormValue("key"), "mh13813M")
+		if _, ok := body["key"]; ok {
+			t.Errorf("body key = %v, want absent", body["key"])
 		}
-		if r.FormValue("third_uid") != "9527" {
-			t.Errorf("third_uid = %q, want %q", r.FormValue("third_uid"), "9527")
+		if body["third_uid"] != "9527" {
+			t.Errorf("third_uid = %v, want %q", body["third_uid"], "9527")
 		}
 
 		data := RegisterData{UserID: 12345, UUID: "test-uuid", Phone: "13800138000"}
@@ -78,14 +91,18 @@ func TestSendFunds(t *testing.T) {
 		if r.URL.Path != "/order/sendfunds_thirdparty" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
-		if err := r.ParseForm(); err != nil {
-			t.Fatalf("ParseForm failed: %v", err)
+		body := decodeJSONBody(t, r)
+		if body["senduid"] != float64(12345) {
+			t.Errorf("senduid = %v, want 12345", body["senduid"])
 		}
-		if r.FormValue("senduid") != "12345" {
-			t.Errorf("senduid = %q, want %q", r.FormValue("senduid"), "12345")
+		if body["recvuid"] != float64(23456) {
+			t.Errorf("recvuid = %v, want 23456", body["recvuid"])
 		}
-		if r.FormValue("recvuid") != "23456" {
-			t.Errorf("recvuid = %q, want %q", r.FormValue("recvuid"), "23456")
+		if body["Amount"] != 25.5 {
+			t.Errorf("Amount = %v, want 25.5", body["Amount"])
+		}
+		if body["remark"] != "reward" {
+			t.Errorf("remark = %v, want %q", body["remark"], "reward")
 		}
 
 		data := TransferData{SendUID: 12345, RecvUID: 23456, Amount: 25.5, Currency: "USDT"}
@@ -117,6 +134,16 @@ func TestGetUserFunds(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/order/getuserfunds_thirdparty" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
+		}
+		if r.Header.Get("X-Thirdparty-Key") != "mh13813M" {
+			t.Errorf("X-Thirdparty-Key = %q, want %q", r.Header.Get("X-Thirdparty-Key"), "mh13813M")
+		}
+		body := decodeJSONBody(t, r)
+		if body["key"] != "abc123456" {
+			t.Errorf("key = %v, want user password", body["key"])
+		}
+		if body["fundstype"] != "tronusdt" {
+			t.Errorf("fundstype = %v, want %q", body["fundstype"], "tronusdt")
 		}
 
 		data := BalanceData{UID: 12345, FundsType: "tronusdt", CurrencyID: 1, Balance: 100.5}
