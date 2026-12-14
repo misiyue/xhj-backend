@@ -886,6 +886,7 @@ func mergeExtends(extends string, dst map[string]interface{}, keys ...string) {
 		if v, ok := ext[k]; ok {
 			dst[k] = v
 		}
+
 	}
 }
 
@@ -1108,6 +1109,7 @@ func migrateMessages(sqliteDB, mysqlDB *gorm.DB) (int, error) {
 	hongbaoMap := make(map[int]*OldHongbao)
 	var hongbaos []OldHongbao
 	if err := sqliteDB.Find(&hongbaos).Error; err == nil {
+
 		for i := range hongbaos {
 			hongbaoMap[hongbaos[i].MsgID] = &hongbaos[i]
 		}

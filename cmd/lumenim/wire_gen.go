@@ -128,6 +128,7 @@ func NewHttpInjector(c *config.Config) *apis.Provider {
 		RobotRepo:           robot,
 		OAuthUsersRepo:      oAuthUsers,
 		UsersRepo:           users,
+		AppDictRepo:         appDict,
 		InviteCodeService:   inviteCodeService,
 		SmsService:          smsService,
 		EmailService:        emailService,

@@ -39,6 +39,7 @@ type Auth struct {
 	RobotRepo           *repo.Robot
 	OAuthUsersRepo      *repo.OAuthUsers
 	UsersRepo           *repo.Users
+	AppDictRepo         *repo.AppDict
 	InviteCodeService   service.IInviteCodeService
 	SmsService          service.ISmsService
 	EmailService        service.IEmailService
@@ -150,6 +151,10 @@ func (a *Auth) Register(ctx context.Context, in *web.AuthRegisterRequest) (*web.
 
 	if in.Mobile != "" && !utils.IsMobile(in.Mobile) {
 		return nil, errorx.New(400, "手机号格式不对")
+	}
+
+	if err := a.ensureRegisterEmailAllowed(ctx, in.Email); err != nil {
+		return nil, err
 	}
 
 	// 邀请码：填写后必须能解析到邀请人，写入 users.invite_user_id（不再静默忽略）
@@ -290,6 +295,71 @@ func (a *Auth) Register(ctx context.Context, in *web.AuthRegisterRequest) (*web.
 		AccessToken: authorize.AccessToken,
 		ExpiresIn:   authorize.ExpiresIn,
 	}, nil
+}
+
+const regEmailWhiteListKey = "reg_email_white_list"
+
+// ensureRegisterEmailAllowed 在 app_dict.reg_email_white_list 启用且 value 非空时，
+// 要求注册邮箱命中逗号分隔的白名单；未配置、值为空或 status=0 时不限制。
+func (a *Auth) ensureRegisterEmailAllowed(ctx context.Context, email string) error {
+	if a.AppDictRepo == nil {
+		return nil
+	}
+	row, err := a.AppDictRepo.FindByKey(ctx, regEmailWhiteListKey)
+	if err != nil {
+		return err
+	}
+	if row == nil || row.Status != 1 || strings.TrimSpace(row.Value) == "" {
+		return nil
+	}
+	if !emailMatchesWhiteList(email, row.Value) {
+		return errorx.New(400, "请使用有效邮箱进行注册")
+	}
+	return nil
+}
+
+// emailMatchesWhiteList 判断邮箱是否命中白名单。raw 为空或仅空白分隔时不限制。
+// 条目以 @ 开头时按后缀匹配（如 @163.com），含 @ 时按完整邮箱匹配，否则按 @域名 后缀匹配。
+func emailMatchesWhiteList(email, raw string) bool {
+	items := splitEmailWhiteList(raw)
+	if len(items) == 0 {
+		return true
+	}
+	email = strings.ToLower(strings.TrimSpace(email))
+	if email == "" {
+		return false
+	}
+	for _, item := range items {
+		switch {
+		case strings.HasPrefix(item, "@"):
+			if strings.HasSuffix(email, item) {
+				return true
+			}
+		case strings.Contains(item, "@"):
+			if email == item {
+				return true
+			}
+		default:
+			if strings.HasSuffix(email, "@"+item) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func splitEmailWhiteList(raw string) []string {
+	raw = strings.ReplaceAll(raw, "，", ",")
+	parts := strings.Split(raw, ",")
+	items := make([]string, 0, len(parts))
+	for _, part := range parts {
+		item := strings.ToLower(strings.TrimSpace(part))
+		if item == "" {
+			continue
+		}
+		items = append(items, item)
+	}
+	return items
 }
 
 // resolveRegisterInviter 解析注册邀请码对应的邀请人 users.id。
