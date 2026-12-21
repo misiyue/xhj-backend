@@ -752,12 +752,21 @@ func NewCronInjector(c *config.Config) *mission.CronProvider {
 		TalkSessionRepo:      talkSession,
 		MessageStorage:       messageStorage,
 	}
+	appNews := repo.NewAppNews(db)
+	pushMessage := &logic.PushMessage{
+		Redis: client,
+	}
+	newsPublishNotify := &cron.NewsPublishNotify{
+		AppNewsRepo: appNews,
+		PushMessage: pushMessage,
+	}
 	crontab := &cron.Crontab{
 		ClearArticle:          clearArticle,
 		ClearTmpFile:          clearTmpFile,
 		ExpireRedEnvelope:     expireRedEnvelope,
 		ExpireMerchantOrder:   expireMerchantOrder,
 		ExpireTalkUserMessage: expireTalkUserMessage,
+		NewsPublishNotify:     newsPublishNotify,
 	}
 	cronProvider := &mission.CronProvider{
 		Config:  c,

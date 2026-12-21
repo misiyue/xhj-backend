@@ -8,6 +8,7 @@ type Crontab struct {
 	ExpireRedEnvelope     *ExpireRedEnvelope
 	ExpireMerchantOrder   *ExpireMerchantOrder
 	ExpireTalkUserMessage *ExpireTalkUserMessage
+	NewsPublishNotify     *NewsPublishNotify
 }
 
 var ProviderSet = wire.NewSet(
@@ -16,5 +17,6 @@ var ProviderSet = wire.NewSet(
 	wire.Struct(new(ExpireRedEnvelope), "*"),
 	wire.Struct(new(ExpireMerchantOrder), "*"),
 	wire.Struct(new(ExpireTalkUserMessage), "*"),
+	wire.Struct(new(NewsPublishNotify), "*"),
 	wire.Struct(new(Crontab), "*"),
 )

@@ -19,6 +19,7 @@ const (
 	SubEventImCallHangup           = "sub.im.call.hangup"            // 挂断通话通知
 	SubEventImCallCancel           = "sub.im.call.cancel"            // 取消通话通知
 	SubEventSysNotice              = "sub.im.sys.notice"             // 系统通知
+	SubEventNewsPublish            = "sub.im.news.publish"           // 资讯发布通知
 )
 
 type SubEventImCallPayload struct {
@@ -126,4 +127,10 @@ type SubEventSysNoticePayload struct {
 	Content   string `json:"content"`
 	Url       string `json:"url"`
 	CreatedAt string `json:"created_at"`
+}
+
+// SubEventNewsPublishPayload 资讯发布订阅 payload（crontab -> comet）
+type SubEventNewsPublishPayload struct {
+	CategoryId int    `json:"category_id"`
+	Title      string `json:"title"`
 }

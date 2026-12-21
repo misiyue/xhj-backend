@@ -46,6 +46,7 @@ func (h *Handler) init() {
 	handlers[entity.SubEventGroupJoin] = h.onConsumeGroupJoin
 	handlers[entity.SubEventGroupApply] = h.onConsumeGroupApply
 	handlers[entity.SubEventSysNotice] = h.onConsumeSysNotice
+	handlers[entity.SubEventNewsPublish] = h.onConsumeNewsPublish
 
 	// Call Signaling
 	handlers[entity.SubEventImCallInvite] = func(ctx context.Context, data []byte) {

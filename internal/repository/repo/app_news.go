@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"time"
 
 	"github.com/gzydong/go-chat/internal/pkg/core"
 	"github.com/gzydong/go-chat/internal/repository/model"
@@ -31,6 +32,18 @@ func (r *AppNews) ListPublished(ctx context.Context, page, pageSize int, categor
 // FindPublishedById 按 id 查询已发布资讯详情
 func (r *AppNews) FindPublishedById(ctx context.Context, id int) (*model.AppNews, error) {
 	return r.Repo.FindByWhere(ctx, "id = ? AND status = ?", id, model.AppNewsStatusPublished)
+}
+
+// ListPublishedBetween 查询时间窗内已发布资讯，按 publish_time、id 倒序。
+func (r *AppNews) ListPublishedBetween(ctx context.Context, start, end time.Time) ([]*model.AppNews, error) {
+	var rows []*model.AppNews
+	err := r.Db.WithContext(ctx).
+		Model(&model.AppNews{}).
+		Select("id, title, category_id, publish_time, status").
+		Where("status = ? AND publish_time >= ? AND publish_time < ?", model.AppNewsStatusPublished, start, end).
+		Order("publish_time DESC, id DESC").
+		Find(&rows).Error
+	return rows, err
 }
 
 // IncrPvByIds 批量增加已发布资讯 pv（不写 app_news_view）
