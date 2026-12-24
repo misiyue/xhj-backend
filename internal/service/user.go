@@ -8,6 +8,7 @@ import (
 
 	"github.com/gzydong/go-chat/external/wallet"
 	"github.com/gzydong/go-chat/internal/entity"
+	"github.com/gzydong/go-chat/internal/pkg/core/middleware"
 	"github.com/gzydong/go-chat/internal/pkg/encrypt"
 	"github.com/gzydong/go-chat/internal/pkg/logger"
 	"github.com/gzydong/go-chat/internal/pkg/strutil"
@@ -138,6 +139,14 @@ func (s *UserService) Register(ctx context.Context, opt *UserRegisterOpt) (*mode
 		user.InviteUserId = opt.InviteUserId
 	}
 	user.DeviceCode = opt.DeviceCode
+	now := time.Now()
+	device := utils.NormalizeLoginDevice(opt.Platform, middleware.UserAgentFromContext(ctx))
+	ip := utils.ClipLoginIP(middleware.ClientIPFromContext(ctx))
+	user.RegisterIp = ip
+	user.RegisterDevice = device
+	user.LoginIp = ip
+	user.LoginAt = &now
+	user.LoginDevice = device
 
 	// 设置手机号（如果提供）
 	if opt.Mobile != "" {
@@ -302,15 +311,23 @@ func (s *UserService) OauthBind(ctx context.Context, mobile string, oauthUser *m
 		return userinfo.Id, nil
 	}
 
+	now := time.Now()
+	device := utils.NormalizeLoginDevice("", middleware.UserAgentFromContext(ctx))
+	ip := utils.ClipLoginIP(middleware.ClientIPFromContext(ctx))
 	user := &model.Users{
-		Mobile:    lo.ToPtr(mobile),
-		Nickname:  oauthUser.Nickname,
-		Avatar:    oauthUser.Avatar,
-		Gender:    3,
-		IsRobot:   1,
-		Status:    model.UsersStatusNormal,
-		CreatedAt: time.Time{},
-		UpdatedAt: time.Time{},
+		Mobile:         lo.ToPtr(mobile),
+		Nickname:       oauthUser.Nickname,
+		Avatar:         oauthUser.Avatar,
+		Gender:         3,
+		IsRobot:        1,
+		Status:         model.UsersStatusNormal,
+		RegisterIp:     ip,
+		RegisterDevice: device,
+		LoginIp:        ip,
+		LoginAt:        &now,
+		LoginDevice:    device,
+		CreatedAt:      time.Time{},
+		UpdatedAt:      time.Time{},
 	}
 
 	err = s.UsersRepo.Txx(ctx, func(tx *gorm.DB) error {

@@ -209,6 +209,7 @@ func (u *User) TotpVerify(ctx context.Context, in *web.UserTotpVerifyRequest) (*
 		return nil, err
 	}
 	u.blacklistCurrentToken(ctx)
+	recordUserLogin(ctx, u.UsersRepo, int(session.UserId), session.Platform)
 	publishLogin(ctx, u.Redis, int(session.UserId), session.Platform)
 	return &web.UserTotpVerifyResponse{
 		Type:        "Bearer",

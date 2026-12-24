@@ -229,6 +229,8 @@ func Migrate(_ *cli.Context, app *MigrateProvider) error {
 		}
 	}
 
+	ensureUsersLoginRegisterColumns(app.DB)
+
 	if app.DB.Migrator().HasTable("banner_ad_apply") && !app.DB.Migrator().HasColumn(&model.BannerAdApply{}, "url") {
 		if err := app.DB.Exec(
 			"ALTER TABLE `banner_ad_apply` ADD COLUMN `url` varchar(255) NULL DEFAULT NULL COMMENT '跳转链接' AFTER `banner`",
@@ -239,4 +241,28 @@ func Migrate(_ *cli.Context, app *MigrateProvider) error {
 
 	logger.Infof("数据库表结构迁移成功")
 	return nil
+}
+
+func ensureUsersLoginRegisterColumns(db *gorm.DB) {
+	if db == nil || !db.Migrator().HasTable("users") {
+		return
+	}
+	cols := []struct {
+		name string
+		sql  string
+	}{
+		{"login_ip", "ALTER TABLE `users` ADD COLUMN `login_ip` varchar(32) NULL COMMENT '登录IP' AFTER `un_update_at`"},
+		{"login_at", "ALTER TABLE `users` ADD COLUMN `login_at` datetime NULL COMMENT '登录时间' AFTER `login_ip`"},
+		{"login_device", "ALTER TABLE `users` ADD COLUMN `login_device` varchar(32) NULL COMMENT '登录设备：pc-桌面，iphone-苹果，android-安卓，web-网页' AFTER `login_at`"},
+		{"register_ip", "ALTER TABLE `users` ADD COLUMN `register_ip` varchar(32) NULL COMMENT '注册IP' AFTER `login_device`"},
+		{"register_device", "ALTER TABLE `users` ADD COLUMN `register_device` varchar(32) NULL COMMENT '注册设备：pc-桌面，iphone-苹果，android-安卓，web-网页' AFTER `register_ip`"},
+	}
+	for _, col := range cols {
+		if db.Migrator().HasColumn(&model.Users{}, col.name) {
+			continue
+		}
+		if err := db.Exec(col.sql).Error; err != nil {
+			logger.Warnf("add users.%s: %v", col.name, err)
+		}
+	}
 }

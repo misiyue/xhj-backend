@@ -92,6 +92,7 @@ func (a *Auth) Login(ctx context.Context, in *web.AuthLoginRequest) (*web.AuthLo
 		return nil, err
 	}
 	if !limited {
+		recordUserLogin(ctx, a.UsersRepo, user.Id, in.Platform)
 		publishLogin(ctx, a.Redis, user.Id, in.Platform)
 	}
 
@@ -289,6 +290,7 @@ func (a *Auth) Register(ctx context.Context, in *web.AuthRegisterRequest) (*web.
 	if err != nil {
 		return nil, err
 	}
+	recordUserLogin(ctx, a.UsersRepo, user.Id, in.Platform)
 
 	return &web.AuthRegisterResponse{
 		Type:        authorize.Type,
@@ -474,9 +476,12 @@ func (a *Auth) OauthBind(ctx context.Context, in *web.AuthOAuthBindRequest) (*we
 		if err != nil || user == nil || user.Id == 0 {
 			return nil, entity.ErrUserNotExist
 		}
-		authorize, _, err := a.sessionFor(user, "")
+		authorize, limited, err := a.sessionFor(user, "")
 		if err != nil {
 			return nil, err
+		}
+		if !limited {
+			recordUserLogin(ctx, a.UsersRepo, user.Id, "")
 		}
 
 		return &web.AuthOAuthBindResponse{
@@ -499,6 +504,7 @@ func (a *Auth) OauthBind(ctx context.Context, in *web.AuthOAuthBindRequest) (*we
 	if err != nil {
 		return nil, err
 	}
+	recordUserLogin(ctx, a.UsersRepo, userId, "")
 
 	return &web.AuthOAuthBindResponse{
 		Authorize: authorize,
@@ -535,9 +541,12 @@ func (a *Auth) OauthLogin(ctx context.Context, in *web.AuthOauthLoginRequest) (*
 			return nil, entity.ErrAccountDisabled
 		}
 
-		authorize, _, err := a.sessionFor(user, "")
+		authorize, limited, err := a.sessionFor(user, "")
 		if err != nil {
 			return nil, err
+		}
+		if !limited {
+			recordUserLogin(ctx, a.UsersRepo, user.Id, "")
 		}
 
 		return &web.AuthOauthLoginResponse{
@@ -623,6 +632,7 @@ func (a *Auth) EmailLogin(ctx context.Context, in *web.AuthEmailLoginRequest) (*
 		return nil, err
 	}
 	if !limited {
+		recordUserLogin(ctx, a.UsersRepo, user.Id, in.Platform)
 		publishLogin(ctx, a.Redis, user.Id, in.Platform)
 	}
 

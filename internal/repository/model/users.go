@@ -44,6 +44,11 @@ type Users struct {
 	Salt            string     `gorm:"column:salt;type:varchar(16)" json:"-"`                                         // 密码盐值
 	IsSubscribe     int        `gorm:"column:is_subscribe;type:tinyint(4);default:0" json:"is_subscribe"`             // 是否订阅通知 0-否 1-是
 	UnUpdateAt      *time.Time `gorm:"column:un_update_at" json:"un_update_at"`                                       // username 修改时间
+	LoginIp         string     `gorm:"column:login_ip;type:varchar(32)" json:"login_ip"`                              // 登录IP
+	LoginAt         *time.Time `gorm:"column:login_at;type:datetime" json:"login_at"`                                 // 登录时间
+	LoginDevice     string     `gorm:"column:login_device;type:varchar(32)" json:"login_device"`                      // 登录设备：pc/iphone/android/web
+	RegisterIp      string     `gorm:"column:register_ip;type:varchar(32)" json:"register_ip"`                        // 注册IP
+	RegisterDevice  string     `gorm:"column:register_device;type:varchar(32)" json:"register_device"`                // 注册设备：pc/iphone/android/web
 	Motto           string     `gorm:"column:motto;type:varchar(255)" json:"motto"`                                   // 用户座右铭
 	Email           string     `gorm:"column:email;type:varchar(128);index" json:"email"`                             // 用户邮箱
 	Birthday        string     `gorm:"column:birthday;type:varchar(32)" json:"birthday"`                              // 生日
