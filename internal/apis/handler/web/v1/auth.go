@@ -257,7 +257,7 @@ func (a *Auth) Register(ctx context.Context, in *web.AuthRegisterRequest) (*web.
 		Platform:     in.Platform,
 		InviteUserId: inviteUserId,
 		DeviceCode:   deviceCode,
-		// Username 由服务端按自增 user_id 自动生成（xhj + 字母/-_+=），忽略客户端传入
+		// Username 由服务端按自增 user_id 自动生成（xhj + 字母/数字/-_+=），忽略客户端传入
 	})
 
 	if err != nil {

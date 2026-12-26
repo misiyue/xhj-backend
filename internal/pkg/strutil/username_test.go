@@ -18,6 +18,9 @@ func TestEncodeUserIDUsername_FormatAndUnique(t *testing.T) {
 		if !IsAutoUsername(name) {
 			t.Fatalf("id=%d username=%q invalid charset", id, name)
 		}
+		if !usernameHasDigit(name) {
+			t.Fatalf("id=%d username=%q missing digit", id, name)
+		}
 		if prev, ok := seen[name]; ok {
 			t.Fatalf("collision: id=%d and id=%d -> %q", prev, id, name)
 		}
@@ -48,4 +51,19 @@ func TestEncodeUserIDUsername_SaltKeepsIDUniqueness(t *testing.T) {
 			seen[name] = struct{}{}
 		}
 	}
+}
+
+func TestIsAutoUsername_AllowsLegacyWithoutDigit(t *testing.T) {
+	if !IsAutoUsername("xhjaagzqaGT-VabqdaZe=oaaRkaJF+badkL") {
+		t.Fatal("legacy username without digit should stay valid")
+	}
+}
+
+func usernameHasDigit(name string) bool {
+	for i := 0; i < len(name); i++ {
+		if name[i] >= '0' && name[i] <= '9' {
+			return true
+		}
+	}
+	return false
 }

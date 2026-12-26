@@ -9,18 +9,18 @@ import (
 const (
 	// UsernamePrefix 自动生成用户名前缀
 	UsernamePrefix = "xhj"
-	// usernameBodyLen 后缀总长度（字母 + -_+=）
+	// usernameBodyLen 后缀总长度（字母、数字与 -_+=）
 	usernameBodyLen = 32
-	// usernameIDDigits 用于双射编码 user_id 的位数；56^11 < 2^64 < 56^12，故取 11
-	// 不同 user_id → 这 11 位一定不同 → 整串 username 唯一
-	usernameIDDigits = 11
+	// usernameIDDigits 用于双射编码 user_id 的位数；66^10 < 2^64 < 66^11，故取 10
+	// 不同 user_id → 这 10 位一定不同 → 整串 username 唯一
+	usernameIDDigits = 10
 )
 
-// usernameAlphabet 可用字符：大小写字母与 -_+=（共 56 个）
-var usernameAlphabet = []byte("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_+=")
+// usernameAlphabet 可用字符：大小写字母、数字与 -_+=（共 66 个）
+var usernameAlphabet = []byte("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_+=")
 
-// usernameMod11 = 56^11，可放入 uint64，用于对 user_id 做可逆仿射变换
-var usernameMod11 = func() uint64 {
+// usernameIDMod = 66^10，可放入 uint64，用于对 user_id 做可逆仿射变换
+var usernameIDMod = func() uint64 {
 	m := uint64(1)
 	base := uint64(len(usernameAlphabet))
 	for i := 0; i < usernameIDDigits; i++ {
@@ -30,7 +30,7 @@ var usernameMod11 = func() uint64 {
 }()
 
 // EncodeUserIDUsername 由自增 user_id 生成唯一登录名：xhj + 32 位。
-// 唯一性：前 usernameIDDigits 位是 user_id 在 56 进制下的双射编码，不同 id 必不同。
+// 唯一性：前 usernameIDDigits 位是 user_id 在 66 进制下的双射编码，不同 id 必不同。
 func EncodeUserIDUsername(userID int) string {
 	return EncodeUserIDUsernameWithSalt(userID, 0)
 }
@@ -46,17 +46,17 @@ func EncodeUserIDUsernameWithSalt(userID, salt int) string {
 	}
 
 	base := uint64(len(usernameAlphabet))
-	mod := usernameMod11
+	mod := usernameIDMod
 
-	// 仿射变换 x = (id*mul+add) mod 56^11
-	// mul 与 mod 互素（mod=2^33*7^11，mul 取奇数且非 7 倍数）⇒ 对 id 可逆 ⇒ 不同 id 不撞车
+	// 仿射变换 x = (id*mul+add) mod 66^10
+	// mul 与 mod 互素（mod=2^10*3^10*11^10，mul 取奇数且非 3、11 倍数）⇒ 对 id 可逆 ⇒ 不同 id 不撞车
 	const mul uint64 = 7919
 	const add uint64 = 104729
 	x := (uint64(userID)%mod*mul + add) % mod
 
 	buf := make([]byte, usernameBodyLen)
 
-	// 1) 双射段：把 x 写成 11 位 base56（高位在前）
+	// 1) 双射段：把 x 写成 10 位 base66（高位在前）
 	for i := usernameIDDigits - 1; i >= 0; i-- {
 		buf[i] = usernameAlphabet[x%base]
 		x /= base
@@ -69,8 +69,23 @@ func EncodeUserIDUsernameWithSalt(userID, salt int) string {
 		buf[i] = usernameAlphabet[stream%base]
 	}
 
+	ensureUsernameHasDigit(buf, userID, salt)
+
 	// 3) 固定位置置换，打散「前段像流水号」的观感；置换可逆，不破坏唯一性
 	return UsernamePrefix + string(permuteUsernameBody(buf))
+}
+
+// ensureUsernameHasDigit 整串还没有数字时，改填充段的一位。双射段不动，唯一性保持不变。
+func ensureUsernameHasDigit(buf []byte, userID, salt int) {
+	for _, c := range buf {
+		if c >= '0' && c <= '9' {
+			return
+		}
+	}
+	if len(buf) <= usernameIDDigits {
+		return
+	}
+	buf[len(buf)-1] = byte('0' + (userID+salt)%10)
 }
 
 // permuteUsernameBody 固定置换 32 个位置（与 id 无关），使外观更均匀

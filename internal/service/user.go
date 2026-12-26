@@ -161,7 +161,7 @@ func (s *UserService) Register(ctx context.Context, opt *UserRegisterOpt) (*mode
 		return nil, errors.New("注册失败：未获取到用户 ID")
 	}
 
-	// 回填 user_id，并按自增 id 生成唯一 username：xhj + 32 位字母/-_+=
+	// 回填 user_id，并按自增 id 生成唯一 username：xhj + 32 位字母/数字/-_+=
 	username, err := s.allocateAutoUsername(ctx, user.Id)
 	if err != nil {
 		return nil, err
