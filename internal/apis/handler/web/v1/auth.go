@@ -208,6 +208,9 @@ func (a *Auth) Register(ctx context.Context, in *web.AuthRegisterRequest) (*web.
 	if err != nil {
 		return nil, err
 	}
+	if !utils.ValidRegisterPassword(string(password)) {
+		return nil, errorx.New(400, utils.RegisterPasswordRule)
+	}
 
 	appCfg := a.Config.App
 	ipLimit, devLimit := 0, 0
